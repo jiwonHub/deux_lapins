@@ -241,9 +241,14 @@ class HomePage extends ConsumerWidget {
               ),
             ),
             SizedBox(height: mobile ? 74 : 146),
-            _CollectionStatement(
-              desktop: desktop,
-              onTap: () => context.go(AppRoutePath.journal),
+            WebReveal(
+              duration: const Duration(milliseconds: 450),
+              offset: 16,
+              scaleFrom: 1.0,
+              child: _CollectionStatement(
+                desktop: desktop,
+                onTap: () => context.go(AppRoutePath.journal),
+              ),
             ),
             SizedBox(height: mobile ? 74 : 140),
             if (home?.workVisible == true)
@@ -391,8 +396,15 @@ class HomePage extends ConsumerWidget {
               mainAxisSpacing: 28,
               childAspectRatio: 0.61,
             ),
-            itemBuilder: (_, index) => ProductCard(
-              product: products[index],
+            itemBuilder: (_, index) => WebReveal(
+              key: ValueKey(products[index].id),
+              delay: Duration(milliseconds: (index % 4) * 50),
+              duration: const Duration(milliseconds: 760),
+              offset: 30,
+              scaleFrom: 0.995,
+              child: ProductCard(
+                product: products[index],
+              ),
             ),
           ),
         ],
@@ -473,9 +485,20 @@ class _CollectionStatementState extends State<_CollectionStatement> {
               strength: 20,
               scale: 1.05,
             ),
-            Positioned.fill(
-              child: ColoredBox(
-                color: Colors.black.withOpacity(0.23),
+            const Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0x26000000),
+                      Color(0x59000000),
+                      Color(0x33000000),
+                    ],
+                    stops: [0.0, 0.5, 1.0],
+                  ),
+                ),
               ),
             ),
             Positioned(
@@ -494,7 +517,7 @@ class _CollectionStatementState extends State<_CollectionStatement> {
                   ),
                   const Spacer(),
                   Text(
-                    'DUEX LAPINS',
+                    'DEUX LAPINS',
                     style: AppTypography.label(
                       fontSize: 8.5,
                       letterSpacing: 1.7,
@@ -534,11 +557,28 @@ class _CollectionStatementState extends State<_CollectionStatement> {
                   ),
                   SizedBox(height: widget.desktop ? 26 : 18),
                   AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
+                    duration: MediaQuery.of(context).disableAnimations
+                        ? Duration.zero
+                        : const Duration(milliseconds: 220),
                     curve: Curves.easeOutCubic,
                     width: _hovered && widget.desktop ? 170 : 64,
                     height: 1,
                     color: Colors.white,
+                  ),
+                  const SizedBox(height: 14),
+                  AnimatedOpacity(
+                    duration: MediaQuery.of(context).disableAnimations
+                        ? Duration.zero
+                        : const Duration(milliseconds: 180),
+                    opacity: _hovered || !widget.desktop ? 1.0 : 0.8,
+                    child: Text(
+                      'EXPLORE THE JOURNAL  →',
+                      style: AppTypography.label(
+                        fontSize: 9,
+                        letterSpacing: 1.65,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
                 ],
               ),

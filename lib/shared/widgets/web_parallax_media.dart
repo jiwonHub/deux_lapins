@@ -33,7 +33,7 @@ class _WebParallaxMediaState extends State<WebParallaxMedia> {
       return false;
     }
 
-    return mediaQuery.size.width >= AppBreakpoints.desktop &&
+    return mediaQuery.size.width >= AppBreakpoints.mobile &&
         !mediaQuery.disableAnimations;
   }
 

@@ -5,7 +5,7 @@ import 'package:deux_lapins/features/inquiries/domain/repositories/inquiry_repos
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final productInquiriesProvider =
-FutureProvider.family<List<ProductInquiry>, String>((ref, productId) {
+FutureProvider.autoDispose.family<List<ProductInquiry>, String>((ref, productId) {
   ref.watch(
     authViewModelProvider.select((auth) => auth.user?.id),
   );

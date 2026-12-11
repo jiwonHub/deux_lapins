@@ -35,21 +35,17 @@ class WebSplitEditorial extends StatelessWidget {
       child: WebParallaxMedia(
         url: imageUrl,
         aspectRatio: desktop ? 0.88 : 0.86,
-        strength: 22,
-        scale: 1.055,
+        strength: 16,
+        scale: 1.065,
       ),
     );
 
-    final copy = WebReveal(
-      delay: const Duration(milliseconds: 100),
-      offset: 24,
-      child: _EditorialCopy(
-        eyebrow: eyebrow,
-        title: title,
-        body: body,
-        actionLabel: actionLabel,
-        onTap: onTap,
-      ),
+    final copy = _EditorialCopy(
+      eyebrow: eyebrow,
+      title: title,
+      body: body,
+      actionLabel: actionLabel,
+      onTap: onTap,
     );
 
     if (!desktop) {
@@ -110,33 +106,51 @@ class _EditorialCopyState extends State<_EditorialCopy> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          widget.eyebrow,
-          style: AppTypography.label(
-            fontSize: 9,
-            letterSpacing: 1.95,
-            color: AppTheme.muted,
+        WebReveal(
+          delay: const Duration(milliseconds: 40),
+          duration: const Duration(milliseconds: 350),
+          offset: 8,
+          scaleFrom: 1.0,
+          child: Text(
+            widget.eyebrow,
+            style: AppTypography.label(
+              fontSize: 9,
+              letterSpacing: 1.95,
+              color: AppTheme.muted,
+            ),
           ),
         ),
         SizedBox(height: desktop ? 26 : 15),
-        Text(
-          widget.title,
-          style: AppTypography.serif(
-            fontSize: desktop ? 58 : 36,
-            height: 0.92,
-            letterSpacing: 0.15,
-            fontWeight: FontWeight.w500,
+        WebReveal(
+          delay: const Duration(milliseconds: 100),
+          duration: const Duration(milliseconds: 450),
+          offset: 16,
+          scaleFrom: 1.0,
+          child: Text(
+            widget.title,
+            style: AppTypography.serif(
+              fontSize: desktop ? 58 : 36,
+              height: 0.92,
+              letterSpacing: 0.15,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
         SizedBox(height: desktop ? 26 : 17),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Text(
-            widget.body,
-            style: AppTypography.body(
-              fontSize: 13,
-              height: 1.75,
-              color: AppTheme.muted,
+        WebReveal(
+          delay: const Duration(milliseconds: 180),
+          duration: const Duration(milliseconds: 450),
+          offset: 12,
+          scaleFrom: 1.0,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Text(
+              widget.body,
+              style: AppTypography.body(
+                fontSize: 13,
+                height: 1.75,
+                color: AppTheme.muted,
+              ),
             ),
           ),
         ),

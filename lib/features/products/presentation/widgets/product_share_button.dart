@@ -1,4 +1,5 @@
 import 'package:deux_lapins/app/app_routes.dart';
+import 'package:deux_lapins/core/theme/app_motion.dart';
 import 'package:deux_lapins/core/theme/app_theme.dart';
 import 'package:deux_lapins/core/theme/app_typography.dart';
 import 'package:deux_lapins/features/products/domain/models/product.dart';
@@ -64,9 +65,12 @@ class ProductShareButton extends StatelessWidget {
 
     var message = '';
     var busy = false;
+    var copied = false;
 
     await showDialog<void>(
       context: context,
+      barrierColor: const Color(0x66000000),
+      animationStyle: AppMotion.dialogStyle(context),
       builder: (dialogContext) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
@@ -182,16 +186,19 @@ class ProductShareButton extends StatelessWidget {
                             : () async {
                           setDialogState(() {
                             busy = true;
+                            copied = false;
                             message = '';
                           });
 
                           String result;
+                          bool success = false;
 
                           try {
                             await Clipboard.setData(
                               ClipboardData(text: url),
                             );
 
+                            success = true;
                             result = '링크가 복사되었습니다.';
                           } catch (_) {
                             result =
@@ -202,6 +209,7 @@ class ProductShareButton extends StatelessWidget {
 
                           setDialogState(() {
                             busy = false;
+                            copied = success;
                             message = result;
                           });
                         },
@@ -216,11 +224,29 @@ class ProductShareButton extends StatelessWidget {
                             letterSpacing: 0,
                           ),
                         ),
-                        icon: const Icon(
-                          Icons.link,
-                          size: 18,
+                        icon: AnimatedSwitcher(
+                          duration: AppMotion.resolve(
+                            context,
+                            AppMotion.imageFade,
+                          ),
+                          switchInCurve: AppMotion.standardCurve,
+                          child: Icon(
+                            copied ? Icons.check : Icons.link,
+                            key: ValueKey(copied),
+                            size: 18,
+                          ),
                         ),
-                        label: const Text('링크 복사'),
+                        label: AnimatedSwitcher(
+                          duration: AppMotion.resolve(
+                            context,
+                            AppMotion.imageFade,
+                          ),
+                          switchInCurve: AppMotion.standardCurve,
+                          child: Text(
+                            copied ? '복사 완료' : '링크 복사',
+                            key: ValueKey(copied),
+                          ),
+                        ),
                       ),
                     ),
                     if (canShare) ...[
@@ -233,6 +259,7 @@ class ProductShareButton extends StatelessWidget {
                               : () async {
                             setDialogState(() {
                               busy = true;
+                              copied = false;
                               message = '';
                             });
 

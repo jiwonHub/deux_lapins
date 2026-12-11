@@ -89,7 +89,9 @@ class _ProductInquiriesSectionState
       authViewModelProvider.select((auth) => auth.isLoggedIn),
     );
     final result = ref.watch(productInquiriesProvider(widget.productId));
-    final inquiries = result.asData?.value;
+    final inquiries = result.isLoading
+        ? null
+        : result.asData?.value;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -209,9 +211,8 @@ class _ProductInquiriesSectionState
           ),
 
         for (final inquiry in inquiries ?? <ProductInquiry>[])
-          if (!inquiry.secret || loggedIn)
-            Card(
-              margin: const EdgeInsets.only(bottom: 10),
+          Card(
+            margin: const EdgeInsets.only(bottom: 10),
             elevation: 0,
             shape: RoundedRectangleBorder(
               side: const BorderSide(color: AppTheme.line),

@@ -46,8 +46,7 @@ class _WebCinematicHeroState extends State<WebCinematicHero>
       return false;
     }
 
-    return mediaQuery.size.width >= AppBreakpoints.desktop &&
-        !mediaQuery.disableAnimations;
+    return !mediaQuery.disableAnimations;
   }
 
   @override
@@ -62,6 +61,16 @@ class _WebCinematicHeroState extends State<WebCinematicHero>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+
+    if (kDebugMode) {
+      debugPrint(
+        '[HERO MOTION] '
+            'width=${MediaQuery.sizeOf(context).width}, '
+            'isWeb=$kIsWeb, '
+            'disableAnimations=${MediaQuery.of(context).disableAnimations}, '
+            'enabled=$_webMotionEnabled',
+      );
+    }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
@@ -79,13 +88,7 @@ class _WebCinematicHeroState extends State<WebCinematicHero>
       _updateScrollProgress();
     });
 
-    if (_webMotionEnabled && !_introController.isCompleted) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          _introController.forward();
-        }
-      });
-    } else if (!_webMotionEnabled) {
+    if (!_webMotionEnabled) {
       _introController.value = 1;
     }
   }
@@ -103,7 +106,21 @@ class _WebCinematicHeroState extends State<WebCinematicHero>
 
     final top = renderObject.localToGlobal(Offset.zero).dy;
     final height = renderObject.size.height;
-    final progress = ((-top) / math.max(height, 1)).clamp(0.0, 1.0).toDouble();
+    final bottom = top + height;
+    final viewportHeight = MediaQuery.sizeOf(context).height;
+
+    final isVisible =
+        top < viewportHeight * 0.92 && bottom > 0;
+
+    if (isVisible &&
+        !_introController.isCompleted &&
+        !_introController.isAnimating) {
+      _introController.forward();
+    }
+
+    final progress = ((-top) / math.max(height, 1))
+        .clamp(0.0, 1.0)
+        .toDouble();
 
     if ((_scrollProgress - progress).abs() < 0.002) {
       return;
@@ -126,8 +143,9 @@ class _WebCinematicHeroState extends State<WebCinematicHero>
     final width = MediaQuery.sizeOf(context).width;
     final mobile = width < AppBreakpoints.mobile;
 
-    if (!_webMotionEnabled) {
-      return _StaticHero(
+    if (!_webMotionEnabled ||
+        width < AppBreakpoints.desktop) {
+      final hero = _StaticHero(
         imageUrl: widget.imageUrl,
         videoDataUrl: widget.videoDataUrl,
         eyebrow: widget.eyebrow,
@@ -135,6 +153,44 @@ class _WebCinematicHeroState extends State<WebCinematicHero>
         actionLabel: widget.actionLabel,
         onTap: widget.onTap,
         mobile: mobile,
+      );
+
+      if (!_webMotionEnabled) {
+        return hero;
+      }
+
+      return ClipRect(
+        child: AnimatedBuilder(
+          animation: _introController,
+          child: hero,
+          builder: (context, child) {
+            final progress = Curves.easeInOutCubic.transform(
+              const Interval(0.0, 0.85).transform(
+                _introController.value,
+              ),
+            );
+
+            return Stack(
+              children: [
+                child!,
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: FractionallySizedBox(
+                        widthFactor: 1 - progress,
+                        heightFactor: 1,
+                        child: const ColoredBox(
+                          color: AppTheme.background,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       );
     }
 
@@ -177,8 +233,19 @@ class _WebCinematicHeroState extends State<WebCinematicHero>
                         ),
                       ),
                     ),
-                    ColoredBox(
-                      color: Colors.black.withOpacity(overlayOpacity),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.black.withOpacity(0.04),
+                            Colors.black.withOpacity(overlayOpacity),
+                            Colors.black.withOpacity(0.55),
+                          ],
+                          stops: const [0.0, 0.48, 1.0],
+                        ),
+                      ),
                     ),
                     Align(
                       alignment: Alignment.centerRight,
@@ -274,7 +341,10 @@ class _HeroCopy extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           ...List.generate(lines.length, (index) {
-            final start = 0.38 + (index * 0.09);
+            final start = math.min(
+              0.58,
+              0.30 + (index * 0.075),
+            );
             final end = math.min(1.0, start + 0.34);
             final value = Curves.easeOutQuart.transform(
               Interval(start, end).transform(controller.value),
@@ -332,7 +402,7 @@ class _HeroStamp extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(bottom: 4),
         child: Text(
-          'DUEX LAPINS  /  SEOUL  /  2026',
+          'DEUX LAPINS  /  SEOUL  /  2026',
           style: AppTypography.label(
             fontSize: 8,
             letterSpacing: 1.55,
@@ -375,9 +445,20 @@ class _StaticHero extends StatelessWidget {
               : HeroVideoBackground(
               url: videoDataUrl!, fallbackImageUrl: imageUrl),
         ),
-        Positioned.fill(
-          child: ColoredBox(
-            color: Colors.black.withOpacity(0.18),
+        const Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0x0A000000),
+                  Color(0x2E000000),
+                  Color(0x8C000000),
+                ],
+                stops: [0.0, 0.48, 1.0],
+              ),
+            ),
           ),
         ),
         Padding(

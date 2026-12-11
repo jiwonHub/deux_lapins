@@ -63,7 +63,11 @@ class AppShell extends StatelessWidget {
               shape: const RoundedRectangleBorder(),
               child: AppSidebar(
                 currentSection: currentSection,
-                closeDrawer: () => Navigator.of(drawerContext).pop(),
+                closeDrawer: () {
+                  if (drawerContext.mounted) {
+                    Scaffold.of(drawerContext).closeDrawer();
+                  }
+                },
               ),
             ),
           ),

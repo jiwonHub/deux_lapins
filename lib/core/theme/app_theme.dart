@@ -10,6 +10,32 @@ abstract final class AppTheme {
   static const soft = Color(0xFFE8E3DA);
   static const darkBrown = Color(0xFF2B241E);
 
+  static WidgetStateProperty<Color?> _buttonOverlay(
+      Color foreground,
+      ) {
+    return WidgetStateProperty.resolveWith<Color?>(
+          (states) {
+        if (states.contains(WidgetState.disabled)) {
+          return Colors.transparent;
+        }
+
+        if (states.contains(WidgetState.pressed)) {
+          return foreground.withOpacity(0.16);
+        }
+
+        if (states.contains(WidgetState.focused)) {
+          return foreground.withOpacity(0.14);
+        }
+
+        if (states.contains(WidgetState.hovered)) {
+          return foreground.withOpacity(0.08);
+        }
+
+        return Colors.transparent;
+      },
+    );
+  }
+
   static ThemeData get light {
     final base = ThemeData(
       useMaterial3: true,
@@ -113,6 +139,8 @@ abstract final class AppTheme {
             fontWeight: FontWeight.w600,
           ),
           shape: const RoundedRectangleBorder(),
+        ).copyWith(
+          overlayColor: _buttonOverlay(text),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -126,6 +154,8 @@ abstract final class AppTheme {
             fontWeight: FontWeight.w600,
           ),
           shape: const RoundedRectangleBorder(),
+        ).copyWith(
+          overlayColor: _buttonOverlay(text),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -139,12 +169,16 @@ abstract final class AppTheme {
             fontWeight: FontWeight.w600,
           ),
           shape: const RoundedRectangleBorder(),
+        ).copyWith(
+          overlayColor: _buttonOverlay(background),
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
           foregroundColor: text,
           shape: const RoundedRectangleBorder(),
+        ).copyWith(
+          overlayColor: _buttonOverlay(text),
         ),
       ),
       chipTheme: base.chipTheme.copyWith(
@@ -177,6 +211,7 @@ abstract final class AppTheme {
       dialogTheme: const DialogThemeData(
         backgroundColor: background,
         surfaceTintColor: Colors.transparent,
+        elevation: 0,
         shape: RoundedRectangleBorder(),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -197,12 +232,29 @@ abstract final class AppTheme {
         ),
       ),
       snackBarTheme: const SnackBarThemeData(
-        backgroundColor: text,
+        backgroundColor: darkBrown,
         contentTextStyle: TextStyle(
           color: background,
           fontSize: 12,
+          height: 1.5,
+          fontWeight: FontWeight.w400,
         ),
-        shape: RoundedRectangleBorder(),
+        elevation: 0,
+        actionTextColor: background,
+        closeIconColor: background,
+        showCloseIcon: true,
+        insetPadding: EdgeInsets.fromLTRB(
+          16,
+          8,
+          16,
+          20,
+        ),
+        shape: RoundedRectangleBorder(
+          side: BorderSide(
+            color: Color(0xFF51483F),
+            width: 0.8,
+          ),
+        ),
         behavior: SnackBarBehavior.floating,
       ),
     );

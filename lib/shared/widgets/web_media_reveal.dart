@@ -35,7 +35,7 @@ class _WebMediaRevealState extends State<WebMediaReveal>
       return false;
     }
 
-    return mediaQuery.size.width >= AppBreakpoints.desktop &&
+    return mediaQuery.size.width >= AppBreakpoints.mobile &&
         !mediaQuery.disableAnimations;
   }
 

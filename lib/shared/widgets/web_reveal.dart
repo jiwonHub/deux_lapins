@@ -30,6 +30,7 @@ class _WebRevealState extends State<WebReveal>
   late final AnimationController _controller;
   ScrollPosition? _scrollPosition;
   Timer? _delayTimer;
+  Animation<double>? _routeAnimation;
   bool _started = false;
 
   bool get _enabled {
@@ -39,7 +40,7 @@ class _WebRevealState extends State<WebReveal>
       return false;
     }
 
-    return mediaQuery.size.width >= AppBreakpoints.desktop &&
+    return mediaQuery.size.width >= AppBreakpoints.mobile &&
         !mediaQuery.disableAnimations;
   }
 
@@ -66,6 +67,23 @@ class _WebRevealState extends State<WebReveal>
   void didChangeDependencies() {
     super.didChangeDependencies();
 
+    final nextAnimation = ModalRoute.of(context)?.animation;
+
+    if (_routeAnimation != nextAnimation) {
+      _routeAnimation?.removeStatusListener(_onRouteStatus);
+      _routeAnimation = nextAnimation;
+      _routeAnimation?.addStatusListener(_onRouteStatus);
+    }
+
+    if (kDebugMode && widget.key != null) {
+      debugPrint(
+        '[REVEAL] key=${widget.key}, '
+            'width=${MediaQuery.sizeOf(context).width}, '
+            'enabled=$_enabled, '
+            'disableAnimations=${MediaQuery.of(context).disableAnimations}',
+      );
+    }
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
@@ -73,6 +91,18 @@ class _WebRevealState extends State<WebReveal>
 
       _bindScrollPosition();
       _checkVisibility();
+    });
+  }
+
+  void _onRouteStatus(AnimationStatus status) {
+    if (status != AnimationStatus.completed || _started) {
+      return;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _checkVisibility();
+      }
     });
   }
 
@@ -89,7 +119,12 @@ class _WebRevealState extends State<WebReveal>
   }
 
   void _checkVisibility() {
-    if (_started || !_enabled || !mounted) {
+    if (!mounted || _started || !_enabled) {
+      return;
+    }
+
+    if (_routeAnimation != null &&
+        _routeAnimation!.status != AnimationStatus.completed) {
       return;
     }
 
@@ -109,6 +144,14 @@ class _WebRevealState extends State<WebReveal>
 
       _delayTimer = Timer(widget.delay, () {
         if (mounted) {
+          if (kDebugMode) {
+            debugPrint(
+              '[REVEAL START] key=${widget.key}, '
+                  'duration=${widget.duration.inMilliseconds}ms, '
+                  'offset=${widget.offset}',
+            );
+          }
+
           _controller.forward();
         }
       });
@@ -118,6 +161,7 @@ class _WebRevealState extends State<WebReveal>
   @override
   void dispose() {
     _delayTimer?.cancel();
+    _routeAnimation?.removeStatusListener(_onRouteStatus);
     _scrollPosition?.removeListener(_checkVisibility);
     _controller.dispose();
     super.dispose();
@@ -133,7 +177,7 @@ class _WebRevealState extends State<WebReveal>
       animation: _controller,
       child: widget.child,
       builder: (context, child) {
-        final value = Curves.easeOutQuart.transform(_controller.value);
+        final value = Curves.easeInOutCubic.transform(_controller.value);
 
         return Opacity(
           opacity: value,
