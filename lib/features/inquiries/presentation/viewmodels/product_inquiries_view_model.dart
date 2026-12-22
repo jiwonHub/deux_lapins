@@ -4,13 +4,29 @@ import 'package:deux_lapins/features/inquiries/domain/models/product_inquiry.dar
 import 'package:deux_lapins/features/inquiries/domain/repositories/inquiry_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+typedef ProductInquiryQuery = ({
+  String productId,
+  String? userId,
+  int page,
+  int size,
+});
+
 final productInquiriesProvider =
-FutureProvider.autoDispose.family<List<ProductInquiry>, String>((ref, productId) {
-  ref.watch(
+FutureProvider.autoDispose.family<
+    ProductInquiryPage, ProductInquiryQuery>((ref, query) {
+  final userId = ref.watch(
     authViewModelProvider.select((auth) => auth.user?.id),
   );
 
-  return ref.watch(inquiryRepositoryProvider).getProductInquiries(productId);
+  if (userId != query.userId) {
+    throw StateError('문의 조회 회원 정보가 변경되었습니다.');
+  }
+
+  return ref.watch(inquiryRepositoryProvider).getProductInquiries(
+    query.productId,
+    page: query.page,
+    size: query.size,
+  );
 });
 
 final productInquiryActionsProvider = Provider<ProductInquiryActions>(

@@ -137,7 +137,9 @@ final GoRouter appRouter = GoRouter(
           path: AppRoutePath.wishlist,
           pageBuilder: (context, state) => _page(
             state,
-            const WishlistPage(),
+            const AuthGate(
+              child: WishlistPage(),
+            ),
           ),
         ),
         GoRoute(
@@ -169,7 +171,11 @@ final GoRouter appRouter = GoRouter(
           path: AppRoutePath.orderComplete,
           pageBuilder: (context, state) => _page(
             state,
-            const OrderCompletePage(),
+            AuthGate(
+              child: OrderCompletePage(
+                orderNumber: state.uri.queryParameters['orderNumber'],
+              ),
+            ),
           ),
         ),
         GoRoute(

@@ -54,7 +54,7 @@ Future<void> main() async {
       overrides: [
         kakaoConfigProvider.overrideWithValue(kakaoConfig),
       ],
-      child: const DuexLapinsApp(),
+      child: const DeuxLapinsApp(),
     ),
   );
 }

@@ -7,8 +7,10 @@ class ApiHttpException extends StateError {
   ApiHttpException(this.statusCode, String message) : super(message);
 
   final int statusCode;
-}
 
+  @override
+  String toString() => message;
+}
 class RestApiClient {
   RestApiClient(this._tokenStore);
 
@@ -192,10 +194,33 @@ class RestApiClient {
           'elapsedMs': watch.elapsedMilliseconds,
         });
 
+        final serverMessage = errorMap?['message'];
+        final hasMessage = serverMessage is String &&
+            serverMessage.trim().isNotEmpty;
+
+        final message = switch (response.statusCode) {
+          400 => hasMessage
+              ? serverMessage.toString()
+              : '입력한 정보를 다시 확인해주세요.',
+          401 => hasMessage
+              ? serverMessage.toString()
+              : '로그인 정보를 확인해주세요.',
+          403 => '해당 기능에 접근할 권한이 없습니다.',
+          404 => '요청하신 정보를 찾을 수 없습니다.',
+          409 => hasMessage
+              ? serverMessage.toString()
+              : '이미 처리된 요청이거나 정보가 변경되었습니다.',
+          422 => hasMessage
+              ? serverMessage.toString()
+              : '입력한 항목을 다시 확인해주세요.',
+          429 => '요청이 너무 많습니다. 잠시 후 다시 시도해주세요.',
+          >= 500 => '일시적인 서버 오류입니다. 잠시 후 다시 시도해주세요.',
+          _ => '요청을 처리하지 못했습니다. 다시 시도해주세요.',
+        };
+
         throw ApiHttpException(
           response.statusCode,
-          'API 요청 실패 (HTTP ${response.statusCode}): '
-              '${errorMap?['message'] ?? errorMap?['code'] ?? '서버 오류'}',
+          message,
         );
       }
       _log('✅ [API SUCCESS] $method', uri.path);

@@ -19,3 +19,9 @@ class ProductInquiry {
   final String? question;
   final String? answer;
 }
+
+typedef ProductInquiryPage = ({
+  List<ProductInquiry> inquiries,
+  int totalElements,
+  int totalPages,
+});

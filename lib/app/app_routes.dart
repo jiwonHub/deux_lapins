@@ -41,6 +41,11 @@ class AppRoutePath {
   static const String cart = '/cart';
   static const String checkout = '/checkout';
   static const String orderComplete = '/order-complete';
+
+  static String orderCompleteFor(String orderNumber) => Uri(
+    path: orderComplete,
+    queryParameters: {'orderNumber': orderNumber},
+  ).toString();
   static const String account = '/account';
   static const String join = '/join';
   static const String login = '/login';
