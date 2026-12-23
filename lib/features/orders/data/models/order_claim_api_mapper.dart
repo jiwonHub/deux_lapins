@@ -37,7 +37,7 @@ class OrderClaimApiMapper {
       final item = Map<String, dynamic>.from(raw as Map);
 
       return OrderClaim(
-        id: '${json['id']}',
+        id: (json['id'] as int).toString(),
         orderId: orderId,
         orderItemId: '${item['orderItemId']}',
         type: type,

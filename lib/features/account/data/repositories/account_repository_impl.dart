@@ -73,7 +73,7 @@ class AccountRepositoryImpl implements AccountRepository {
     final address = addresses[index];
     await _client.request(
       'PUT', '/users/me/addresses/${Uri.encodeComponent(addressId)}',
-      body: {...AccountApiMapper.addressToJson(address), 'default': true},
+      body: {...AccountApiMapper.addressToJson(address), 'isDefault': true},
       authenticated: true,
     );
   }

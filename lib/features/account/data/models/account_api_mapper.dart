@@ -36,6 +36,6 @@ class AccountApiMapper {
     'postcode': address.postcode,
     'address': address.address,
     'detailAddress': address.detailAddress,
-    'default': address.isDefault,
+    'isDefault': address.isDefault,
   };
 }

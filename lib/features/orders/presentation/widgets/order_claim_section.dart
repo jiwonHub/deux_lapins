@@ -1,4 +1,3 @@
-import 'package:deux_lapins/app/di/providers.dart';
 import 'package:deux_lapins/core/theme/app_theme.dart';
 import 'package:deux_lapins/features/orders/domain/models/order.dart';
 import 'package:deux_lapins/features/orders/domain/models/order_claim.dart';
@@ -35,22 +34,35 @@ class _OrderClaimSectionState extends ConsumerState<OrderClaimSection> {
     }
   }
 
+  bool _openingClaim = false;
+
   Future<void> _open(OrderItem item, int available) async {
+    if (_openingClaim) return;
+
+    _openingClaim = true;
+
+    try {
+      await _showClaimDialog(item, available);
+    } finally {
+      _openingClaim = false;
+    }
+  }
+
+  Future<void> _showClaimDialog(OrderItem item, int available) async {
+    final orderId = widget.order.id;
     final shipped = item.trackingNumber.isNotEmpty ||
         ['shipped', 'delivered'].contains(widget.order.deliveryStatus);
-    Product? product;
-    if (shipped && item.productId.isNotEmpty) {
-      try {
-        product = await ref.read(catalogRepositoryProvider).getProduct(item.productId);
-      } catch (_) {
-        // 상품 옵션 조회에 실패해도 반품 신청은 가능하다.
-      }
-    }
-    if (!mounted) return;
 
-    final options = product?.variants.where((variant) =>
-    variant.isActive && !variant.isSoldOut && variant.id != item.variantId,
-    ).toList(growable: false) ?? <ProductVariant>[];
+    final viewModel = ref.read(orderClaimsViewModelProvider.notifier);
+
+    final List<ProductVariant> options = shipped
+        ? await viewModel.getExchangeOptions(item)
+        : const <ProductVariant>[];
+
+    if (!mounted || widget.order.id != orderId) return;
+
+    final screenRequestId = viewModel.createRequestId();
+
     var type = shipped ? OrderClaimType.returnItem : OrderClaimType.cancel;
     var quantity = 1;
     String? exchangeVariantId;
@@ -154,7 +166,7 @@ class _OrderClaimSectionState extends ConsumerState<OrderClaimSection> {
                   : () {
                 if (key.currentState?.validate() != true) return;
                 Navigator.pop(dialogContext, OrderClaimRequest(
-                  orderId: widget.order.id,
+                  orderId: orderId,
                   orderItemId: item.orderItemId,
                   type: type,
                   quantity: quantity,
@@ -169,13 +181,21 @@ class _OrderClaimSectionState extends ConsumerState<OrderClaimSection> {
         ),
       ),
     );
-    if (request == null || !mounted) return;
+    if (request == null ||
+        !mounted ||
+        widget.order.id != orderId) return;
 
     try {
-      await ref.read(orderClaimsViewModelProvider.notifier).submit(request);
-      if (!mounted) return;
+      final claim = await viewModel.submit(
+        request,
+        screenRequestId: screenRequestId,
+      );
+
+      if (!mounted || widget.order.id != orderId) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('신청이 접수됐습니다.')),
+        SnackBar(
+          content: Text('신청이 접수됐습니다. (신청 번호: ${claim.id})'),
+        ),
       );
     } catch (error) {
       if (!mounted) return;

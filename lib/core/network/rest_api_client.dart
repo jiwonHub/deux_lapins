@@ -127,6 +127,8 @@ class RestApiClient {
       'query': uri.queryParameters,
       'body': safeBody,
       'authenticated': authenticated,
+      if (additionalHeaders?['Idempotency-Key'] != null)
+        'idempotencyKey': additionalHeaders?['Idempotency-Key'],
     });
     try {
       final req = http.Request(method, uri)..headers.addAll(headers);
@@ -158,6 +160,19 @@ class RestApiClient {
         rethrow;
       }
       _log('📥 [API RESPONSE] $method HTTP ${response.statusCode} (${watch.elapsedMilliseconds}ms)', decoded);
+
+      if (additionalHeaders?['Idempotency-Key'] != null) {
+        final data = decoded is Map ? decoded['data'] : null;
+
+        _log('🔑 [IDEMPOTENCY RESULT] $method ${uri.path}', {
+          'idempotencyKey': additionalHeaders?['Idempotency-Key'],
+          'httpStatus': response.statusCode,
+          'responseId': data is Map
+              ? data['id'] ?? data['orderNumber']
+              : null,
+        });
+      }
+
       if (response.statusCode == 401 && authenticated && retry && _refreshToken != null) {
         _log('🔄 [API TOKEN REFRESH] $method ${uri.path}', {
           'reason': 'HTTP 401',

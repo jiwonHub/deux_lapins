@@ -73,7 +73,7 @@ class ProductModel {
       isNew: (json['isNew'] ?? json['new']) == true,
       isBest: (json['isBest'] ?? json['best']) == true,
       isPremium: (json['isPremium'] ?? json['premium']) == true,
-      line: '',
+      line: json['line'] as String? ?? '',
       saleStatus: (json['saleStatus'] as String?) ?? 'selling',
       publishStatus: 'published',
     );

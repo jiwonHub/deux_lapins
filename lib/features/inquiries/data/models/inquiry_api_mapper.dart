@@ -14,6 +14,7 @@ class InquiryApiMapper {
         status: json['status'] as String,
         createdAt: DateTime.parse(json['createdAt'] as String),
         productId: json['productId']?.toString(),
+        productName: json['productName'] as String?,
         answer: json['answer'] as String? ?? '',
         answeredAt: json['answeredAt'] == null
             ? null

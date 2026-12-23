@@ -1,5 +1,10 @@
+import 'dart:convert';
+import 'dart:math';
+
 import 'package:deux_lapins/app/di/providers.dart';
+import 'package:deux_lapins/features/orders/domain/models/order.dart';
 import 'package:deux_lapins/features/orders/domain/models/order_claim.dart';
+import 'package:deux_lapins/features/products/domain/models/product.dart';
 import 'package:deux_lapins/features/auth/presentation/viewmodels/auth_view_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,7 +31,6 @@ NotifierProvider<OrderClaimsViewModel, OrderClaimsState>(
 
 class OrderClaimsViewModel extends Notifier<OrderClaimsState> {
   final Map<String, String> _retryIds = {};
-  int _requestCounter = 0;
   int _requestVersion = 0;
 
   @override
@@ -83,7 +87,41 @@ class OrderClaimsViewModel extends Notifier<OrderClaimsState> {
     }
   }
 
-  Future<void> submit(OrderClaimRequest request) async {
+  String createRequestId() {
+    final random = Random.secure();
+
+    final value = List.generate(
+      16,
+          (_) => random.nextInt(256)
+          .toRadixString(16)
+          .padLeft(2, '0'),
+    ).join();
+
+    return 'claim-$value';
+  }
+
+  Future<List<ProductVariant>> getExchangeOptions(OrderItem item) async {
+    if (item.productId.isEmpty) return const [];
+
+    try {
+      final product = await ref
+          .read(catalogRepositoryProvider)
+          .getProduct(item.productId);
+
+      return product?.variants.where((variant) =>
+      variant.isActive &&
+          !variant.isSoldOut &&
+          variant.id != item.variantId,
+      ).toList(growable: false) ?? const [];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<OrderClaim> submit(
+      OrderClaimRequest request, {
+        required String screenRequestId,
+      }) async {
     if (state.saving || state.loading) {
       throw StateError('다른 신청 또는 조회가 진행 중입니다.');
     }
@@ -99,12 +137,20 @@ class OrderClaimsViewModel extends Notifier<OrderClaimsState> {
           state.orderId == request.orderId;
     }
 
-    final signature = [userId, request.orderId, request.orderItemId,
-      request.type.name, request.quantity, request.reason.trim(),
-      request.exchangeVariantId ?? ''].join('|');
+    final signature = jsonEncode([
+      userId,
+      request.orderId,
+      request.orderItemId,
+      request.type.name,
+      request.quantity,
+      request.reason.trim(),
+      request.exchangeVariantId,
+    ]);
 
-    final requestId = _retryIds.putIfAbsent(signature,
-            () => 'claim-${DateTime.now().microsecondsSinceEpoch}-${++_requestCounter}');
+    final requestId = _retryIds.putIfAbsent(
+      signature,
+          () => screenRequestId,
+    );
 
     state = OrderClaimsState(
       orderId: request.orderId,
@@ -113,24 +159,33 @@ class OrderClaimsViewModel extends Notifier<OrderClaimsState> {
     );
 
     try {
-      await ref.read(orderRepositoryProvider).submitClaim(
+      final claim = await ref.read(orderRepositoryProvider).submitClaim(
         userId,
         requestId,
         request,
       );
 
+      if (!isCurrent()) return claim;
+
       if (_retryIds[signature] == requestId) {
         _retryIds.remove(signature);
       }
 
-      if (!isCurrent()) return;
-
       state = OrderClaimsState(
         orderId: request.orderId,
-        claims: state.claims,
+        claims: [
+          ...state.claims.where(
+                (existing) =>
+            existing.id != claim.id ||
+                existing.orderItemId != claim.orderItemId,
+          ),
+          claim,
+        ],
       );
 
       await load(request.orderId);
+
+      return claim;
     } catch (error) {
       if (!isCurrent()) {
         rethrow;

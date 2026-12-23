@@ -49,6 +49,7 @@ class OrderApiMapper {
   static OrderItem itemFromJson(Map<String, dynamic> json) => OrderItem(
     variantId: '${json['variantId']}',
     orderItemId: '${json['id']}',
+    productId: json['productId']?.toString() ?? '',
     productName: json['productName'] as String,
     productCode: json['productCode'] as String? ?? '',
     color: json['colorName'] as String? ?? '',

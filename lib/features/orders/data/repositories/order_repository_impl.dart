@@ -111,10 +111,15 @@ class OrderRepositoryImpl implements OrderRepository {
   Future<OrderClaim> submitClaim(
       String userId, String requestId, OrderClaimRequest request,
       ) async {
+    if (requestId.isEmpty || requestId.length > 100) {
+      throw StateError('올바르지 않은 클레임 중복 방지 키입니다.');
+    }
+
     final response = await _client.request(
       'POST',
       '/orders/${Uri.encodeComponent(request.orderId)}/claims',
       authenticated: true,
+      additionalHeaders: {'Idempotency-Key': requestId},
       body: OrderClaimApiMapper.toJson(request),
     );
 
@@ -127,7 +132,17 @@ class OrderRepositoryImpl implements OrderRepository {
       throw const FormatException('클레임 응답에 신청 상품이 없습니다.');
     }
 
-    return claims.first;
+    final claim = claims.first;
+
+    if (claims.length != 1 ||
+        claim.orderItemId != request.orderItemId ||
+        claim.type != request.type ||
+        claim.quantity != request.quantity ||
+        claim.exchangeVariantId != request.exchangeVariantId) {
+      throw const FormatException('클레임 응답이 신청 내용과 일치하지 않습니다.');
+    }
+
+    return claim;
   }
 
   @override
