@@ -69,8 +69,7 @@ class JournalPage extends ConsumerWidget {
     final entries = visibleJournals.map((journal) => (
     journal.title,
     journal.preview,
-    journal.coverImageDataUrl ??
-        'https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1400&q=90',
+    journal.coverImageDataUrl ?? '',
     )).toList(growable: false);
 
     return StorefrontScrollView(

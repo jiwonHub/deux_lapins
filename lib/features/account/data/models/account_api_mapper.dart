@@ -1,5 +1,4 @@
 import 'package:deux_lapins/features/account/domain/models/member_profile.dart';
-import 'package:deux_lapins/features/account/domain/models/notification_preferences.dart';
 
 class AccountApiMapper {
   const AccountApiMapper._();
@@ -38,18 +37,5 @@ class AccountApiMapper {
     'address': address.address,
     'detailAddress': address.detailAddress,
     'default': address.isDefault,
-  };
-
-  static NotificationPreferences preferencesFromJson(Map<String, dynamic> json) =>
-      NotificationPreferences(
-        orderUpdates: json['order_updates'] == true,
-        newArrivals: json['new_arrivals'] == true,
-        promotions: json['promotions'] == true,
-      );
-
-  static Map<String, dynamic> preferencesToJson(NotificationPreferences preferences) => {
-    'order_updates': preferences.orderUpdates,
-    'new_arrivals': preferences.newArrivals,
-    'promotions': preferences.promotions,
   };
 }

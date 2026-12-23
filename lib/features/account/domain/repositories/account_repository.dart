@@ -1,6 +1,5 @@
 import 'package:deux_lapins/features/auth/domain/models/auth_user.dart';
 import 'package:deux_lapins/features/account/domain/models/member_profile.dart';
-import 'package:deux_lapins/features/account/domain/models/notification_preferences.dart';
 import 'package:deux_lapins/features/orders/domain/models/order.dart';
 
 abstract class AccountRepository {
@@ -11,8 +10,4 @@ abstract class AccountRepository {
   Future<DeliveryAddress> saveAddress(DeliveryAddress address);
   Future<void> deleteAddress(String userId, String addressId);
   Future<void> setDefaultAddress(String userId, String addressId);
-  Future<NotificationPreferences> getNotificationPreferences(String userId);
-  Future<NotificationPreferences> saveNotificationPreferences(
-      String userId, NotificationPreferences preferences,
-      );
 }

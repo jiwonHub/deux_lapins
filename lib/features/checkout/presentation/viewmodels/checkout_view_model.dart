@@ -24,7 +24,6 @@ class CheckoutState {
     this.saveAddress = false,
     this.selectedAddressId,
     this.agreed = false,
-    this.simulatePaymentFailure = false,
     this.submitting = false,
     this.errorMessage,
     this.lastOrder,
@@ -44,7 +43,6 @@ class CheckoutState {
   final bool saveAddress;
   final String? selectedAddressId;
   final bool agreed;
-  final bool simulatePaymentFailure;
   final bool submitting;
   final String? errorMessage;
   final Order? lastOrder;
@@ -102,7 +100,6 @@ class CheckoutState {
     String? selectedAddressId,
     bool clearSelectedAddress = false,
     bool? agreed,
-    bool? simulatePaymentFailure,
     bool? submitting,
     String? errorMessage,
     Order? lastOrder,
@@ -125,7 +122,6 @@ class CheckoutState {
     selectedAddressId: clearSelectedAddress ? null :
     selectedAddressId ?? this.selectedAddressId,
     agreed: agreed ?? this.agreed,
-    simulatePaymentFailure: simulatePaymentFailure ?? this.simulatePaymentFailure,
     submitting: submitting ?? this.submitting,
     errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
     lastOrder: lastOrder ?? this.lastOrder,
@@ -262,8 +258,6 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
   void setPayment(String value) => state = state.copyWith(payment: value);
   void toggleAddress(bool value) => state = state.copyWith(saveAddress: value);
   void toggleAgreement(bool value) => state = state.copyWith(agreed: value);
-  void setPaymentFailure(bool value) =>
-      state = state.copyWith(simulatePaymentFailure: value);
 
   Future<Order> submit({int? expectedTotal}) async {
     if (state.submitting) throw StateError('주문 처리 중입니다.');

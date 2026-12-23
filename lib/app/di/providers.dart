@@ -21,7 +21,6 @@ import 'package:deux_lapins/core/network/rest_api_client.dart';
 import 'package:deux_lapins/features/store_settings/data/repositories/store_settings_repository_impl.dart';
 import 'package:deux_lapins/features/store_settings/domain/repositories/store_settings_repository.dart';
 import 'package:deux_lapins/features/wishlist/data/repositories/wishlist_repository_impl.dart';
-import 'package:deux_lapins/legacy/mock/account_mock_api_data_source.dart';
 import 'package:deux_lapins/features/account/domain/repositories/account_repository.dart';
 import 'package:deux_lapins/features/auth/domain/repositories/auth_repository.dart';
 import 'package:deux_lapins/features/cart/domain/repositories/cart_repository.dart';
@@ -84,14 +83,9 @@ final cartRepositoryProvider = Provider<CartRepository>(
       ref.watch(catalogRepositoryProvider), ref.watch(storeSettingsRepositoryProvider)),
 );
 
-final accountMockApiDataSourceProvider = Provider<AccountMockApiDataSource>(
-      (ref) => AccountMockApiDataSource(),
-);
-
 final accountRepositoryProvider = Provider<AccountRepository>(
       (ref) => AccountRepositoryImpl(
     ref.watch(restApiClientProvider),
-    ref.read(accountMockApiDataSourceProvider),
     ref.read(orderRepositoryProvider),
   ),
 );

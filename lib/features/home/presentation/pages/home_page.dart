@@ -89,8 +89,7 @@ class HomePage extends ConsumerWidget {
             if (home?.hero.visible == true) ...[
               WebCinematicHero(
                 videoDataUrl: home!.hero.videoDataUrl,
-                imageUrl: home.hero.imageDataUrl ??
-                    'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=2200&q=92',
+                imageUrl: home.hero.imageDataUrl ?? '',
                 eyebrow: home.hero.subText,
                 title: home.hero.mainText,
                 actionLabel: home.hero.buttonText,
@@ -205,8 +204,9 @@ class HomePage extends ConsumerWidget {
               _editorialSection(
                 context,
                 section: classic,
-                fallbackImage: home!.classicImageDataUrl ??
-                    'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1800&q=92',
+                fallbackImage: classic?.mediaType == 'video'
+                    ? ''
+                    : home!.classicImageDataUrl ?? '',
                 eyebrow: '03.  THE EDIT  /  REFINED UTILITY',
                 defaultTitle: 'Shape first.\nDetail later.',
                 defaultBody:
@@ -241,23 +241,33 @@ class HomePage extends ConsumerWidget {
               ),
             ),
             SizedBox(height: mobile ? 74 : 146),
-            WebReveal(
-              duration: const Duration(milliseconds: 450),
-              offset: 16,
-              scaleFrom: 1.0,
-              child: _CollectionStatement(
-                desktop: desktop,
-                onTap: () => context.go(AppRoutePath.journal),
-              ),
-            ),
-            SizedBox(height: mobile ? 74 : 140),
+            if (home?.sectionFor('collection_statement') case final section?)
+              if (section.mediaType != 'video' &&
+                  section.mediaUrl?.isNotEmpty == true) ...[
+                WebReveal(
+                  duration: const Duration(milliseconds: 450),
+                  offset: 16,
+                  scaleFrom: 1.0,
+                  child: _CollectionStatement(
+                    desktop: desktop,
+                    imageUrl: section.mediaUrl!,
+                    onTap: () => _openHomeRoute(
+                      context,
+                      section.buttonRoute,
+                      AppRoutePath.journal,
+                    ),
+                  ),
+                ),
+                SizedBox(height: mobile ? 74 : 140),
+              ],
             if (home?.workVisible == true)
               _editorialSection(
                 context,
                 section: work,
                 reverse: true,
-                fallbackImage: home!.workImageDataUrl ??
-                    'https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?auto=format&fit=crop&w=1800&q=92',
+                fallbackImage: work?.mediaType == 'video'
+                    ? ''
+                    : home!.workImageDataUrl ?? '',
                 eyebrow: '05.  THE STORY  /  SUBTLE STREET',
                 defaultTitle: 'Made to move.\nBuilt to remain.',
                 defaultBody:
@@ -273,7 +283,10 @@ class HomePage extends ConsumerWidget {
                 'new_arrivals',
                 'classic',
                 'work',
-              }.contains(section.contentKey)) ...[
+              }.contains(section.contentKey) &&
+                  !(section.contentKey == 'collection_statement' &&
+                      section.mediaType != 'video' &&
+                      section.mediaUrl?.isNotEmpty == true)) ...[
                 _additionalHomeSection(context, section, mobile),
                 SizedBox(height: mobile ? 56 : 100),
               ],
@@ -454,10 +467,12 @@ class HomePage extends ConsumerWidget {
 class _CollectionStatement extends StatefulWidget {
   const _CollectionStatement({
     required this.desktop,
+    required this.imageUrl,
     required this.onTap,
   });
 
   final bool desktop;
+  final String imageUrl;
   final VoidCallback onTap;
 
   @override
@@ -478,9 +493,8 @@ class _CollectionStatementState extends State<_CollectionStatement> {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            const WebParallaxMedia(
-              url:
-                  'https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=2200&q=92',
+            WebParallaxMedia(
+              url: widget.imageUrl,
               aspectRatio: 2.10,
               strength: 20,
               scale: 1.05,

@@ -17,6 +17,24 @@ class AppImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (url.trim().isEmpty) {
+      final placeholder = Container(
+        color: AppTheme.soft,
+        alignment: Alignment.center,
+        child: const Text(
+          '등록된 이미지가 없습니다.',
+          style: TextStyle(fontSize: 11),
+        ),
+      );
+
+      return aspectRatio == null
+          ? placeholder
+          : AspectRatio(
+        aspectRatio: aspectRatio!,
+        child: placeholder,
+      );
+    }
+
     final ImageProvider imageProvider;
 
     if (url.startsWith('data:image/') && url.contains(';base64,')) {
