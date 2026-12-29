@@ -8,6 +8,7 @@ import 'package:deux_lapins/features/inquiries/presentation/viewmodels/product_i
 import 'package:deux_lapins/features/products/domain/models/product.dart';
 import 'package:deux_lapins/shared/widgets/app_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class ProductInquiriesSection extends ConsumerStatefulWidget {
@@ -1085,6 +1086,7 @@ class _ProductInquiryEditorState
               const SizedBox(height: 8),
               TextFormField(
                 controller: _title,
+                style: const TextStyle(fontFamily: 'NotoSansKR'),
                 enabled: enabled,
                 maxLength: 200,
                 textInputAction: TextInputAction.next,
@@ -1110,6 +1112,7 @@ class _ProductInquiryEditorState
               const SizedBox(height: 8),
               TextFormField(
                 controller: _question,
+                style: const TextStyle(fontFamily: 'NotoSansKR'),
                 enabled: enabled,
                 minLines: widget.mobile ? 6 : 5,
                 maxLines: 10,

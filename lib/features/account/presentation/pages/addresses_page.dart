@@ -45,6 +45,7 @@ class AddressesPage extends ConsumerWidget {
                         padding: const EdgeInsets.only(bottom: 10),
                         child: TextFormField(
                           controller: field.$2,
+                          style: const TextStyle(fontFamily: 'NotoSansKR'),
                           decoration: InputDecoration(labelText: field.$1),
                           validator: (value) {
                             if (field.$1 == '상세 주소') return null;

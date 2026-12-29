@@ -220,6 +220,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
         children: [
           TextFormField(
             controller: _email,
+            style: const TextStyle(fontFamily: 'NotoSansKR'),
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.email],
             maxLength: 255,
@@ -231,6 +232,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
           const SizedBox(height: 8),
           TextFormField(
             controller: _password,
+            style: const TextStyle(fontFamily: 'NotoSansKR'),
             obscureText: true,
             autofillHints: const [AutofillHints.newPassword],
             decoration: const InputDecoration(
@@ -242,6 +244,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
           const SizedBox(height: 12),
           TextFormField(
             controller: _confirmPassword,
+            style: const TextStyle(fontFamily: 'NotoSansKR'),
             obscureText: true,
             decoration: const InputDecoration(labelText: '비밀번호 확인 *'),
             validator: (value) => value == _password.text
@@ -251,16 +254,19 @@ class _SignupPageState extends ConsumerState<SignupPage> {
           const SizedBox(height: 12),
           TextFormField(
             controller: _name,
+            style: const TextStyle(fontFamily: 'NotoSansKR'),
             maxLength: 50,
             decoration: const InputDecoration(labelText: '이름 (선택)'),
           ),
           TextFormField(
             controller: _nickname,
+            style: const TextStyle(fontFamily: 'NotoSansKR'),
             maxLength: 50,
             decoration: const InputDecoration(labelText: '닉네임 (선택)'),
           ),
           TextFormField(
             controller: _phone,
+            style: const TextStyle(fontFamily: 'NotoSansKR'),
             keyboardType: TextInputType.phone,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             maxLength: 20,
@@ -358,6 +364,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
       children: [
         TextField(
           controller: _code,
+          style: const TextStyle(fontFamily: 'NotoSansKR'),
           enabled: !state.loading,
           keyboardType: TextInputType.number,
           inputFormatters: [

@@ -6,6 +6,7 @@ import 'package:deux_lapins/features/inquiries/domain/models/customer_inquiry.da
 import 'package:deux_lapins/features/products/presentation/viewmodels/catalog_view_model.dart';
 import 'package:deux_lapins/features/inquiries/presentation/viewmodels/inquiries_view_model.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final inquiryDetailProvider =
@@ -238,6 +239,7 @@ class _InquiriesPageState extends ConsumerState<InquiriesPage> {
                     const SizedBox(height: 10),
                     TextFormField(
                       controller: _title,
+                      style: const TextStyle(fontFamily: 'NotoSansKR'),
                       maxLength: 200,
                       decoration: const InputDecoration(
                         hintText: '문의 제목을 입력해주세요.',
@@ -277,6 +279,7 @@ class _InquiriesPageState extends ConsumerState<InquiriesPage> {
                     const SizedBox(height: 10),
                     TextFormField(
                       controller: _question,
+                      style: const TextStyle(fontFamily: 'NotoSansKR'),
                       minLines: 6,
                       maxLines: 10,
                       maxLength: 5000,

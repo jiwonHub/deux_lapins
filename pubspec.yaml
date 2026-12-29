@@ -40,6 +40,12 @@ flutter:
   assets:
     - assets/config/kakao_config.json
     - assets/images/deux_lapins_logo2.png
+    - assets/fonts/NotoSansKR-OFL.txt
+
+  fonts:
+    - family: NotoSansKR
+      fonts:
+        - asset: assets/fonts/NotoSansKR.ttf
 
 flutter_launcher_icons:
   android: "ic_launcher"

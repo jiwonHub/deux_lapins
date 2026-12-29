@@ -86,11 +86,13 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             const SizedBox(height: 28),
             TextField(
               controller: nameController,
+              style: const TextStyle(fontFamily: 'NotoSansKR'),
               decoration: const InputDecoration(labelText: '이름'),
             ),
             const SizedBox(height: 18),
             TextField(
               controller: emailController,
+              style: const TextStyle(fontFamily: 'NotoSansKR'),
               readOnly: true,
               decoration: const InputDecoration(
                 labelText: '이메일',
@@ -100,6 +102,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             const SizedBox(height: 18),
             TextField(
               controller: phoneController,
+              style: const TextStyle(fontFamily: 'NotoSansKR'),
               keyboardType: TextInputType.phone,
               decoration: const InputDecoration(
                 labelText: '휴대폰 번호',

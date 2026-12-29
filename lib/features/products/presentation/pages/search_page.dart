@@ -545,6 +545,7 @@ class _SearchResultState
                   const SizedBox(height: 20),
                   TextFormField(
                     initialValue: minText,
+                    style: const TextStyle(fontFamily: 'NotoSansKR'),
                     keyboardType: TextInputType.number,
                     decoration: const InputDecoration(
                       labelText: '최소 가격',
@@ -557,6 +558,7 @@ class _SearchResultState
                   const SizedBox(height: 14),
                   TextFormField(
                     initialValue: maxText,
+                    style: const TextStyle(fontFamily: 'NotoSansKR'),
                     keyboardType: TextInputType.number,
                     decoration: const InputDecoration(
                       labelText: '최대 가격',

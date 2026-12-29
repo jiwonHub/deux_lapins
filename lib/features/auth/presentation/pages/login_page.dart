@@ -327,6 +327,7 @@ class _EmailLoginFormState extends ConsumerState<_EmailLoginForm> {
                   children: [
                     TextField(
                       controller: email,
+                      style: const TextStyle(fontFamily: 'NotoSansKR'),
                       readOnly: codeRequested,
                       keyboardType: TextInputType.emailAddress,
                       decoration: const InputDecoration(labelText: '가입 이메일'),
@@ -335,12 +336,14 @@ class _EmailLoginFormState extends ConsumerState<_EmailLoginForm> {
                       const SizedBox(height: 12),
                       TextField(
                         controller: code,
+                        style: const TextStyle(fontFamily: 'NotoSansKR'),
                         keyboardType: TextInputType.number,
                         decoration: const InputDecoration(labelText: '6자리 인증번호'),
                       ),
                       const SizedBox(height: 12),
                       TextField(
                         controller: password,
+                        style: const TextStyle(fontFamily: 'NotoSansKR'),
                         obscureText: true,
                         decoration: const InputDecoration(labelText: '새 비밀번호 (8~72자)'),
                       ),
@@ -453,6 +456,7 @@ class _EmailLoginFormState extends ConsumerState<_EmailLoginForm> {
         children: [
           TextField(
             controller: _email,
+            style: const TextStyle(fontFamily: 'NotoSansKR'),
             readOnly: loading,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
@@ -471,6 +475,7 @@ class _EmailLoginFormState extends ConsumerState<_EmailLoginForm> {
 
           TextField(
             controller: _password,
+            style: const TextStyle(fontFamily: 'NotoSansKR'),
             readOnly: loading,
             obscureText: true,
             autocorrect: false,

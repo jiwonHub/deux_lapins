@@ -82,6 +82,7 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
             children: [
               Expanded(
                 child: TextField(
+                  style: const TextStyle(fontFamily: 'NotoSansKR'),
                   onChanged: (value) {
                     setState(() => _searchQuery = value);
                   },

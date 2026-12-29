@@ -153,6 +153,7 @@ class CheckoutPage extends ConsumerWidget {
         const SizedBox(height: 16),
         TextFormField(
           initialValue: checkout.deliveryMemo,
+          style: const TextStyle(fontFamily: 'NotoSansKR'),
           enabled: !checkout.submitting,
           minLines: 2,
           maxLines: 4,
@@ -451,6 +452,7 @@ class CheckoutPage extends ConsumerWidget {
       }) {
     return TextFormField(
       key: key,
+      style: const TextStyle(fontFamily: 'NotoSansKR'),
       initialValue: initial,
       onChanged: onChanged,
       decoration: InputDecoration(labelText: label),

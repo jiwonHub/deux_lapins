@@ -326,6 +326,7 @@ class _AppHeaderState extends ConsumerState<AppHeader> {
             child: _searchAnchor(
               TextField(
                 controller: _controller,
+                style: const TextStyle(fontFamily: 'NotoSansKR'),
                 textInputAction: TextInputAction.search,
                 onTapOutside: (_) {
                   _closeSearchOverlay();
@@ -444,6 +445,7 @@ class _AppHeaderState extends ConsumerState<AppHeader> {
                             children: [
                               TextField(
                                 controller: _controller,
+                                style: const TextStyle(fontFamily: 'NotoSansKR'),
                                 textAlign: TextAlign.center,
                                 textInputAction:
                                 TextInputAction.search,

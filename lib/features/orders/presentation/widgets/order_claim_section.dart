@@ -144,6 +144,7 @@ class _OrderClaimSectionState extends ConsumerState<OrderClaimSection> {
                     ],
                     const SizedBox(height: 12),
                     TextFormField(
+                      style: const TextStyle(fontFamily: 'NotoSansKR'),
                       onChanged: (value) => reasonText = value,
                       maxLength: 500,
                       minLines: 2,
