@@ -94,7 +94,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               readOnly: true,
               decoration: const InputDecoration(
                 labelText: '이메일',
-                helperText: '현재 API에서 이메일 변경은 지원하지 않습니다.',
+                helperText: '가입한 이메일은 변경할 수 없습니다.',
               ),
             ),
             const SizedBox(height: 18),

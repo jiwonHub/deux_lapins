@@ -73,8 +73,8 @@ class CatalogRepositoryImpl implements CatalogRepository {
     final data = response['data'];
 
     if (data is! List) {
-      throw const FormatException(
-        '카테고리 API의 data가 배열이 아닙니다.',
+      throw const ApiRequestException(
+        '상품 분류 정보를 불러오지 못했습니다. 다시 시도해주세요.',
       );
     }
 

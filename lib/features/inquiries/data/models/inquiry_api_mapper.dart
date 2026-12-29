@@ -6,9 +6,12 @@ class InquiryApiMapper {
   static CustomerInquiry fromJson(Map<String, dynamic> json) =>
       CustomerInquiry(
         id: '${json['id']}',
-        type: json['inquiryType'] == 'product'
-            ? CustomerInquiryType.product
-            : CustomerInquiryType.oneToOne,
+        type: switch (json['inquiryType']) {
+          'product' => CustomerInquiryType.product,
+          'order' => CustomerInquiryType.order,
+          'delivery' => CustomerInquiryType.delivery,
+          _ => CustomerInquiryType.oneToOne,
+        },
         title: json['title'] as String,
         question: json['question'] as String,
         status: json['status'] as String,

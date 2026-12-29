@@ -17,6 +17,7 @@ class OrderApiMapper {
     total: (json['totalAmount'] as num).toInt(),
     imageUrl: json['representativeImageUrl'] as String? ?? '',
     paymentStatus: json['paymentStatus'] as String,
+    paymentConfirming: json['paymentConfirming'] as bool,
     deliveryStatus: json['orderStatus'] as String,
   );
 
@@ -34,6 +35,10 @@ class OrderApiMapper {
       total: (json['totalAmount'] as num).toInt(),
       imageUrl: rows.isEmpty ? '' : rows.first.imageUrl,
       paymentStatus: json['paymentStatus'] as String,
+      paymentConfirming: json['paymentConfirming'] as bool,
+      expiresAt: json['expiresAt'] == null
+          ? null
+          : DateTime.parse(json['expiresAt'] as String),
       deliveryStatus: json['orderStatus'] as String,
       recipientName: json['recipientName'] as String,
       recipientPhone: json['recipientPhone'] as String? ?? '',

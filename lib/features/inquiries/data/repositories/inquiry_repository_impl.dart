@@ -25,8 +25,8 @@ class InquiryRepositoryImpl implements InquiryRepository {
       final id = data is Map ? data['id'] : null;
 
       throw StateError(
-        '서버에 저장된 문의 공개 상태가 요청값과 일치하지 않습니다.'
-            '${id == null ? '' : ' 문의 ID: $id.'}'
+        '문의 공개 설정을 확인하지 못했습니다.'
+            '${id == null ? '' : ' 문의 번호: $id.'}'
             ' 이미 등록됐을 수 있으므로 다시 등록하지 말고 저장 상태를 확인해주세요.',
       );
     }
@@ -195,7 +195,12 @@ class InquiryRepositoryImpl implements InquiryRepository {
     final response = await _client.request(
       'POST', '/inquiries',
       body: {
-        'inquiryType': type == CustomerInquiryType.product ? 'product' : 'etc',
+        'inquiryType': switch (type) {
+          CustomerInquiryType.product => 'product',
+          CustomerInquiryType.order => 'order',
+          CustomerInquiryType.delivery => 'delivery',
+          CustomerInquiryType.oneToOne => 'etc',
+        },
         'title': title.trim(),
         'question': question.trim(),
         'isSecret': secret,

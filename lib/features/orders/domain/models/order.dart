@@ -9,6 +9,8 @@ class Order {
     required this.imageUrl,
     this.userId = '',
     this.paymentStatus = '',
+    this.paymentConfirming = false,
+    this.expiresAt,
     this.deliveryStatus = '',
     this.paymentMethod = '',
     this.recipientName = '',
@@ -30,6 +32,8 @@ class Order {
   final String imageUrl;
   final String userId;
   final String paymentStatus;
+  final bool paymentConfirming;
+  final DateTime? expiresAt;
   final String deliveryStatus;
   final String paymentMethod;
   final String recipientName;
@@ -40,6 +44,12 @@ class Order {
   final int productAmount;
   final int shippingFee;
   final List<OrderItem> items;
+
+  bool get canStartPayment =>
+      paymentStatus == 'pending' &&
+          status != 'cancelled' &&
+          !paymentConfirming &&
+          (expiresAt == null || DateTime.now().isBefore(expiresAt!));
 }
 
 class OrderItem {

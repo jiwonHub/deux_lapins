@@ -1,4 +1,5 @@
 import 'package:deux_lapins/app/di/providers.dart';
+import 'package:deux_lapins/core/network/rest_api_client.dart';
 import 'package:deux_lapins/features/auth/domain/models/auth_user.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -203,13 +204,15 @@ class AuthViewModel extends Notifier<AuthState> {
       return true;
     } catch (error) {
       if (version == _authVersion) {
-        final message = error.toString();
+        if (kDebugMode) {
+          debugPrint('[AUTH] 이메일 로그인 실패: $error');
+        }
 
         state = state.copyWith(
           loading: false,
-          errorMessage: message.startsWith('Bad state: ')
-              ? message.substring('Bad state: '.length)
-              : '이메일 로그인 중 오류가 발생했습니다: $message',
+          errorMessage: error is ApiHttpException || error is ApiRequestException
+              ? error.toString()
+              : '로그인 중 오류가 발생했습니다. 다시 시도해주세요.',
         );
       }
 
@@ -260,10 +263,8 @@ class AuthViewModel extends Notifier<AuthState> {
   }
 
   String _messageFor(Object error) {
-    final message = error.toString();
-
-    if (message.startsWith('Bad state: ')) {
-      return message.substring('Bad state: '.length);
+    if (kDebugMode) {
+      debugPrint('[AUTH] 카카오 로그인 실패: $error');
     }
 
     return '카카오 로그인 중 오류가 발생했습니다. 다시 시도해주세요.';

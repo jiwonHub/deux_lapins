@@ -1,8 +1,10 @@
-enum CustomerInquiryType { oneToOne, product }
+enum CustomerInquiryType { order, delivery, oneToOne, product }
 
 extension CustomerInquiryTypeLabel on CustomerInquiryType {
   String get label => switch (this) {
-    CustomerInquiryType.oneToOne => '1:1 문의',
+    CustomerInquiryType.order => '주문 문의',
+    CustomerInquiryType.delivery => '배송 문의',
+    CustomerInquiryType.oneToOne => '기타 문의',
     CustomerInquiryType.product => '상품 문의',
   };
 }

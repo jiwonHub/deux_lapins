@@ -1,16 +1,28 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:deux_lapins/core/network/session_token_store.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class ApiHttpException extends StateError {
-  ApiHttpException(this.statusCode, String message) : super(message);
+  ApiHttpException(this.statusCode, String message, {this.code}) : super(message);
 
   final int statusCode;
+  final String? code;
 
   @override
   String toString() => message;
 }
+
+class ApiRequestException implements Exception {
+  const ApiRequestException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 class RestApiClient {
   RestApiClient(this._tokenStore);
 
@@ -108,7 +120,7 @@ class RestApiClient {
       _log('❌ [API AUTH ERROR] $method ${uri.path}', {
         'reason': 'Access Token 없음',
       });
-      throw StateError('서버 로그인이 필요합니다.');
+      throw ApiHttpException(401, '로그인이 필요합니다.');
     }
     final headers = <String, String>{
       'Accept': 'application/json',
@@ -211,7 +223,11 @@ class RestApiClient {
 
         final serverMessage = errorMap?['message'];
         final hasMessage = serverMessage is String &&
-            serverMessage.trim().isNotEmpty;
+            serverMessage.trim().isNotEmpty &&
+            !RegExp(
+              r'\b(?:API|HTTP|HTTPS|JSON|Exception|SQL|CORS)\b|서버|토큰|Client Key',
+              caseSensitive: false,
+            ).hasMatch(serverMessage);
 
         final message = switch (response.statusCode) {
           400 => hasMessage
@@ -228,14 +244,18 @@ class RestApiClient {
           422 => hasMessage
               ? serverMessage.toString()
               : '입력한 항목을 다시 확인해주세요.',
+          423 => path == '/auth/login'
+              ? '로그인 실패 횟수 초과로 계정이 일시적으로 잠겼습니다. 15분 후 다시 시도해주세요.'
+              : '현재 이용이 제한되어 있습니다. 잠시 후 다시 시도해주세요.',
           429 => '요청이 너무 많습니다. 잠시 후 다시 시도해주세요.',
-          >= 500 => '일시적인 서버 오류입니다. 잠시 후 다시 시도해주세요.',
+          >= 500 => '일시적인 오류가 발생했습니다. 잠시 후 다시 시도해주세요.',
           _ => '요청을 처리하지 못했습니다. 다시 시도해주세요.',
         };
 
         throw ApiHttpException(
           response.statusCode,
           message,
+          code: errorMap?['code'] as String?,
         );
       }
       _log('✅ [API SUCCESS] $method', uri.path);
@@ -261,6 +281,20 @@ class RestApiClient {
         debugPrintStack(stackTrace: stack);
       }
 
+      if (error is http.ClientException || error is TimeoutException) {
+        Error.throwWithStackTrace(
+          const ApiRequestException('연결이 원활하지 않습니다. 잠시 후 다시 시도해주세요.'),
+          stack,
+        );
+      }
+
+      if (error is FormatException) {
+        Error.throwWithStackTrace(
+          const ApiRequestException('요청한 정보를 확인할 수 없습니다. 다시 시도해주세요.'),
+          stack,
+        );
+      }
+
       rethrow;
     } finally {
       watch.stop();
@@ -272,7 +306,7 @@ class RestApiClient {
 
   Future<void> _doRefresh() async {
     final token = _refreshToken;
-    if (token == null) throw StateError('갱신 토큰이 없습니다.');
+    if (token == null) throw const ApiRequestException('다시 로그인해주세요.');
 
     try {
       final result = await post('/auth/refresh', {'refreshToken': token});

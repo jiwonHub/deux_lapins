@@ -712,7 +712,7 @@ class CartViewModel extends Notifier<CartState> {
 
     if (failure != null) {
       throw StateError(
-        '옵션 변경에 실패했습니다. 서버 장바구니를 확인해주세요. '
+        '옵션 변경에 실패했습니다. 장바구니를 확인해주세요. '
             '$failure',
       );
     }

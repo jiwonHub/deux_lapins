@@ -20,6 +20,7 @@ class CheckoutState {
     this.address = '',
     this.addressSearchRevision = 0,
     this.detailAddress = '',
+    this.deliveryMemo = '',
     this.payment = 'CARD',
     this.saveAddress = false,
     this.selectedAddressId,
@@ -39,6 +40,7 @@ class CheckoutState {
   final String address;
   final int addressSearchRevision;
   final String detailAddress;
+  final String deliveryMemo;
   final String payment;
   final bool saveAddress;
   final String? selectedAddressId;
@@ -95,6 +97,7 @@ class CheckoutState {
     String? address,
     int? addressSearchRevision,
     String? detailAddress,
+    String? deliveryMemo,
     String? payment,
     bool? saveAddress,
     String? selectedAddressId,
@@ -117,6 +120,7 @@ class CheckoutState {
     addressSearchRevision:
     addressSearchRevision ?? this.addressSearchRevision,
     detailAddress: detailAddress ?? this.detailAddress,
+    deliveryMemo: deliveryMemo ?? this.deliveryMemo,
     payment: payment ?? this.payment,
     saveAddress: saveAddress ?? this.saveAddress,
     selectedAddressId: clearSelectedAddress ? null :
@@ -202,6 +206,7 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
       directVariant: options.first.variant,
       directOptions: List.unmodifiable(options),
       cartVariantIds: const <String>{},
+      deliveryMemo: '',
       clearError: true,
     );
   }
@@ -220,6 +225,7 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
       cartVariantIds: Set<String>.unmodifiable(
         cart.selectedVariantIds,
       ),
+      deliveryMemo: '',
       clearError: true,
     );
   }
@@ -255,12 +261,22 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
     _markDeliveryEdited();
     state = state.copyWith(detailAddress: value, clearSelectedAddress: true);
   }
+  void setDeliveryMemo(String value) {
+    if (state.submitting) return;
+    state = state.copyWith(deliveryMemo: value);
+  }
+
   void setPayment(String value) => state = state.copyWith(payment: value);
   void toggleAddress(bool value) => state = state.copyWith(saveAddress: value);
   void toggleAgreement(bool value) => state = state.copyWith(agreed: value);
 
   Future<Order> submit({int? expectedTotal}) async {
     if (state.submitting) throw StateError('주문 처리 중입니다.');
+    if (!ref.read(paymentWindowProvider).isConfigured) {
+      throw StateError(kIsWeb
+          ? '현재 결제를 이용할 수 없습니다. 잠시 후 다시 시도해주세요.'
+          : '앱에서는 현재 결제를 이용할 수 없습니다. 웹에서 결제해주세요.');
+    }
     final user = ref.read(authViewModelProvider).user;
     if (user == null) throw StateError('주문하려면 로그인이 필요합니다.');
     if (!state.agreed) throw StateError('주문 약관에 동의해주세요.');
@@ -278,6 +294,10 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
     state.phone.replaceAll(RegExp(r'[^0-9]'), '');
     final postcode =
     state.postcode.replaceAll(RegExp(r'[^0-9]'), '');
+
+    if (state.deliveryMemo.trim().length > 200) {
+      throw StateError('배송 메모는 200자 이내로 입력해주세요.');
+    }
 
     if (state.name.trim().isEmpty || state.address.trim().isEmpty) {
       throw StateError('수령인 이름과 주소를 입력해주세요.');
@@ -321,6 +341,8 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
         'recipientPostcode': postcode,
         'recipientAddress': state.address.trim(),
         'recipientDetailAddress': state.detailAddress.trim(),
+        if (state.deliveryMemo.trim().isNotEmpty)
+          'deliveryMemo': state.deliveryMemo.trim(),
         'items': items,
       });
       _requestId = null;
@@ -376,7 +398,7 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
 
       final warnings = <String>[
         if (priceChanged)
-          '예상 주문 금액과 서버 확정 금액이 다릅니다. '
+          '예상 주문 금액과 최종 결제 금액이 다릅니다. '
               '주문 접수 화면에서 확정 금액을 확인해주세요.',
         if (addressSaveError != null)
           addressSaveError,
@@ -386,6 +408,7 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
         submitting: false,
         lastOrder: order,
         saveAddress: false,
+        deliveryMemo: '',
         clearDirectPurchase: true,
         cartVariantIds: const <String>{},
         errorMessage:
@@ -400,7 +423,7 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
       try {
         await ref.read(cartViewModelProvider.notifier).refresh();
       } catch (error) {
-        debugPrint('[CHECKOUT] 결제 완료 후 장바구니 갱신 실패: $error');
+        debugPrint('[CHECKOUT] 주문 접수 후 장바구니 갱신 실패: $error');
       }
 
       return order;

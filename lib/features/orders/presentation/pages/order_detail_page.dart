@@ -6,6 +6,7 @@ import 'package:deux_lapins/shared/utils/price_formatter.dart';
 import 'package:deux_lapins/shared/widgets/app_image.dart';
 import 'package:deux_lapins/features/orders/domain/models/order.dart';
 import 'package:deux_lapins/features/orders/presentation/viewmodels/orders_view_model.dart';
+import 'package:deux_lapins/features/payments/presentation/viewmodels/payment_view_model.dart';
 import 'package:deux_lapins/features/account/presentation/viewmodels/account_view_model.dart';
 import 'package:deux_lapins/features/orders/presentation/widgets/order_claim_section.dart';
 import 'package:deux_lapins/features/auth/presentation/viewmodels/auth_view_model.dart';
@@ -35,7 +36,7 @@ class _OrderDetailPageState extends ConsumerState<OrderDetailPage> {
         title: Text(confirmPurchase ? '구매확정' : '결제 전 주문 취소'),
         content: Text(confirmPurchase
             ? '배송 완료된 주문을 구매확정하시겠습니까?'
-            : '결제 대기 주문을 취소하시겠습니까? 취소하면 서버에서 재고가 복원됩니다.'),
+            : '결제 대기 중인 주문을 취소하시겠습니까?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -115,6 +116,12 @@ class _OrderDetailPageState extends ConsumerState<OrderDetailPage> {
       );
     }
 
+    final paymentBusy = ref.watch(paymentViewModelProvider);
+    final pendingApproval = order.paymentConfirming ||
+        (order.paymentStatus == 'pending' &&
+            ref.read(paymentViewModelProvider.notifier)
+                .hasPendingConfirmation(order.id));
+
     final mobile = MediaQuery.sizeOf(context).width < 720;
 
     return SingleChildScrollView(
@@ -168,13 +175,22 @@ class _OrderDetailPageState extends ConsumerState<OrderDetailPage> {
             ),
             if (order.paymentStatus == 'pending' && order.status != 'cancelled') ...[
               const SizedBox(height: 14),
-              OutlinedButton.icon(
-                onPressed: _updatingOrder
+              OutlinedButton(
+                onPressed: _updatingOrder || paymentBusy
                     ? null
-                    : () => _changeOrder(order, confirmPurchase: false),
-                icon: const Icon(Icons.cancel_outlined, size: 18),
-                label: Text(_updatingOrder ? '처리 중...' : '결제 전 주문 취소'),
+                    : () => context.go(AppRoutePath.orderCompleteFor(order.id)),
+                child: Text(pendingApproval ? '결제 결과 확인' : '결제하기'),
               ),
+              if (!pendingApproval) ...[
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: _updatingOrder || paymentBusy
+                      ? null
+                      : () => _changeOrder(order, confirmPurchase: false),
+                  icon: const Icon(Icons.cancel_outlined, size: 18),
+                  label: Text(_updatingOrder ? '처리 중...' : '결제 전 주문 취소'),
+                ),
+              ],
             ],
             if (order.paymentStatus == 'paid' && order.status == 'delivered') ...[
               const SizedBox(height: 14),
@@ -234,7 +250,7 @@ class _OrderDetailPageState extends ConsumerState<OrderDetailPage> {
                           ),
                           const SizedBox(height: 10),
                           const Text(
-                            '상품별 운송장 정보는 현재 API에서 제공하지 않습니다.',
+                            '상품별 운송장 정보는 제공되지 않습니다.',
                             style: TextStyle(
                               fontSize: 11,
                               color: AppTheme.muted,
@@ -276,7 +292,7 @@ class _OrderDetailPageState extends ConsumerState<OrderDetailPage> {
             const SizedBox(height: 16),
             Text(
               switch (order.paymentStatus) {
-                'pending' => '결제 대기',
+                'pending' => pendingApproval ? '결제 결과 확인 중' : '결제 대기',
                 'paid' => '결제 완료',
                 'cancelled' => '결제 취소',
                 'refunded' => '환불 처리',

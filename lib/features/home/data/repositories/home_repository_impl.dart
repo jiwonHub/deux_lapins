@@ -15,8 +15,8 @@ class HomeRepositoryImpl implements HomeRepository {
 
     if (data == null) return null;
     if (data is! List) {
-      throw const FormatException(
-        '홈 콘텐츠 API의 data가 배열이 아닙니다.',
+      throw const ApiRequestException(
+        '홈 화면 정보를 불러오지 못했습니다. 다시 시도해주세요.',
       );
     }
 

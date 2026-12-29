@@ -1,5 +1,6 @@
 import 'package:deux_lapins/app/app_routes.dart';
 import 'package:deux_lapins/app/app_shell.dart';
+import 'package:deux_lapins/app/widgets/not_found_page.dart';
 import 'package:deux_lapins/features/account/presentation/pages/account_page.dart';
 import 'package:deux_lapins/features/account/presentation/pages/addresses_page.dart';
 import 'package:deux_lapins/features/orders/presentation/pages/order_detail_page.dart';
@@ -22,6 +23,7 @@ import 'package:deux_lapins/features/products/presentation/pages/search_page.dar
 import 'package:deux_lapins/features/products/presentation/pages/recently_viewed_page.dart';
 import 'package:deux_lapins/features/checkout/presentation/pages/checkout_page.dart';
 import 'package:deux_lapins/features/checkout/presentation/pages/order_complete_page.dart';
+import 'package:deux_lapins/features/payments/presentation/pages/payment_success_page.dart';
 import 'package:deux_lapins/features/wishlist/presentation/pages/wishlist_page.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -179,6 +181,32 @@ final GoRouter appRouter = GoRouter(
           ),
         ),
         GoRoute(
+          path: AppRoutePath.paymentSuccess,
+          pageBuilder: (context, state) => _page(
+            state,
+            AuthGate(
+              child: PaymentSuccessPage(
+                orderNumber: state.uri.queryParameters['orderId'],
+                paymentKey: state.uri.queryParameters['paymentKey'],
+                amount: state.uri.queryParameters['amount'],
+              ),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutePath.paymentFail,
+          pageBuilder: (context, state) => _page(
+            state,
+            AuthGate(
+              child: OrderCompletePage(
+                orderNumber: state.uri.queryParameters['orderNumber'],
+                paymentError: state.uri.queryParameters['message'] ??
+                    '결제 인증이 완료되지 않았습니다.',
+              ),
+            ),
+          ),
+        ),
+        GoRoute(
           path: AppRoutePath.account,
           pageBuilder: (context, state) => _page(
             state,
@@ -262,7 +290,7 @@ final GoRouter appRouter = GoRouter(
   ],
   errorPageBuilder: (context, state) => _page(
     state,
-    const HomePage(),
+    const NotFoundPage(),
   ),
 );
 

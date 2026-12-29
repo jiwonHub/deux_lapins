@@ -41,6 +41,21 @@ class AppRoutePath {
   static const String cart = '/cart';
   static const String checkout = '/checkout';
   static const String orderComplete = '/order-complete';
+  static const String paymentSuccess = '/payment/success';
+  static const String paymentFail = '/payment/fail';
+
+  static String paymentSuccessFor({
+    required String orderNumber,
+    required String paymentKey,
+    required int amount,
+  }) => Uri(
+    path: paymentSuccess,
+    queryParameters: {
+      'orderId': orderNumber,
+      'paymentKey': paymentKey,
+      'amount': '$amount',
+    },
+  ).toString();
 
   static String orderCompleteFor(String orderNumber) => Uri(
     path: orderComplete,

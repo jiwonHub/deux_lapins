@@ -171,7 +171,7 @@ class _MarketingAgreementSectionState
       if (saved is Map) {
         final savedAgreed = saved['isAgreed'] ?? saved['agreed'];
         if (savedAgreed is bool && savedAgreed != agreed) {
-          throw StateError('서버가 요청한 동의 상태와 다른 값을 반환했습니다.');
+          throw StateError('마케팅 수신 동의 변경 결과를 확인하지 못했습니다.');
         }
       }
 
@@ -188,7 +188,7 @@ class _MarketingAgreementSectionState
       }
 
       if (savedAgreement?['agreed'] != agreed) {
-        throw StateError('서버에 변경된 동의 상태가 저장되지 않았습니다.');
+        throw StateError('마케팅 수신 동의가 저장되지 않았습니다. 다시 시도해주세요.');
       }
 
       ScaffoldMessenger.of(context).showSnackBar(

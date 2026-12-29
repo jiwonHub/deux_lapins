@@ -75,6 +75,14 @@ class HomePage extends ConsumerWidget {
       else
         ...products.where((product) => product.isNew).take(4),
     ];
+
+    var sectionNumber = 0;
+
+    String nextSectionIndex() {
+      sectionNumber++;
+      return '${sectionNumber.toString().padLeft(2, '0')}.';
+    }
+
     return StorefrontScrollView(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
@@ -101,146 +109,153 @@ class HomePage extends ConsumerWidget {
               ),
               SizedBox(height: mobile ? 50 : 96),
             ],
-            WebReveal(
-              child: SectionHeading(
-                index: '01.',
-                title: arrivals?.mainText.isNotEmpty == true
-                    ? arrivals!.mainText
-                    : 'New Arrivals',
-                trailing: TextButton(
-                  onPressed: () => _openHomeRoute(
+            if (newProducts.isNotEmpty) ...[
+              WebReveal(
+                child: SectionHeading(
+                  index: nextSectionIndex(),
+                  title: arrivals?.mainText.isNotEmpty == true
+                      ? arrivals!.mainText
+                      : 'New Arrivals',
+                  trailing: TextButton(
+                    onPressed: () => _openHomeRoute(
+                      context,
+                      arrivals?.buttonRoute ?? '',
+                      AppRoutePath.newItems,
+                    ),
+                    child: Text(
+                      arrivals?.buttonText.isNotEmpty == true
+                          ? arrivals!.buttonText
+                          : '전체 보기  →',
+                    ),
+                  ),
+                ),
+              ),
+              if (arrivals?.subText.isNotEmpty == true) ...[
+                const SizedBox(height: 12),
+                Text(
+                  arrivals!.subText,
+                  style: AppTypography.body(
+                    fontSize: 12,
+                    color: AppTheme.muted,
+                  ),
+                ),
+              ],
+              SizedBox(height: mobile ? 18 : 24),
+              if (arrivals?.mediaUrl?.isNotEmpty == true) ...[
+                WebCinematicHero(
+                  imageUrl: arrivals!.mediaType == 'video'
+                      ? ''
+                      : arrivals.mediaUrl!,
+                  videoDataUrl: arrivals.mediaType == 'video'
+                      ? arrivals.mediaUrl
+                      : null,
+                  eyebrow: arrivals.subText,
+                  title: arrivals.mainText,
+                  actionLabel: arrivals.buttonText.isNotEmpty
+                      ? arrivals.buttonText
+                      : '상품 보기',
+                  onTap: () => _openHomeRoute(
                     context,
-                    arrivals?.buttonRoute ?? '',
+                    arrivals.buttonRoute,
                     AppRoutePath.newItems,
                   ),
-                  child: Text(
-                    arrivals?.buttonText.isNotEmpty == true
-                        ? arrivals!.buttonText
-                        : '전체 보기  →',
+                ),
+                const SizedBox(height: 24),
+              ],
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: newProducts.take(mobile ? 2 : 4).length,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: mobile ? 1 : 2,
+                  crossAxisSpacing: 24,
+                  mainAxisSpacing: 40,
+                  childAspectRatio: mobile ? 0.69 : 0.72,
+                ),
+                itemBuilder: (_, index) => WebReveal(
+                  delay: Duration(
+                    milliseconds: index * 70,
+                  ),
+                  child: ProductCard(
+                    product: newProducts[index],
                   ),
                 ),
               ),
-            ),
-            if (arrivals?.subText.isNotEmpty == true) ...[
-              const SizedBox(height: 12),
-              Text(
-                arrivals!.subText,
-                style: AppTypography.body(
-                  fontSize: 12,
-                  color: AppTheme.muted,
-                ),
-              ),
+              SizedBox(height: mobile ? 64 : 118),
             ],
-            SizedBox(height: mobile ? 18 : 24),
-            if (arrivals?.mediaUrl?.isNotEmpty == true) ...[
-              WebCinematicHero(
-                imageUrl: arrivals!.mediaType == 'video'
-                    ? ''
-                    : arrivals.mediaUrl!,
-                videoDataUrl: arrivals.mediaType == 'video'
-                    ? arrivals.mediaUrl
-                    : null,
-                eyebrow: arrivals.subText,
-                title: arrivals.mainText,
-                actionLabel: arrivals.buttonText.isNotEmpty
-                    ? arrivals.buttonText
-                    : '상품 보기',
-                onTap: () => _openHomeRoute(
-                  context,
-                  arrivals.buttonRoute,
-                  AppRoutePath.newItems,
+            if (bestProducts.isNotEmpty) ...[
+              WebReveal(
+                child: SectionHeading(
+                  index: nextSectionIndex(),
+                  title: 'Best Sellers',
                 ),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: mobile ? 18 : 24),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: bestProducts.length,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: mobile ? 2 : 4,
+                  crossAxisSpacing: mobile ? 10 : 16,
+                  mainAxisSpacing: 30,
+                  childAspectRatio: mobile ? 0.60 : 0.61,
+                ),
+                itemBuilder: (_, index) => WebReveal(
+                  delay: Duration(
+                    milliseconds: index * 55,
+                  ),
+                  child: ProductCard(
+                    product: bestProducts[index],
+                  ),
+                ),
+              ),
+              SizedBox(height: mobile ? 72 : 142),
             ],
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: newProducts.take(mobile ? 2 : 4).length,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: mobile ? 1 : 2,
-                crossAxisSpacing: 24,
-                mainAxisSpacing: 40,
-                childAspectRatio: mobile ? 0.69 : 0.72,
-              ),
-              itemBuilder: (_, index) => WebReveal(
-                delay: Duration(
-                  milliseconds: index * 70,
-                ),
-                child: ProductCard(
-                  product: newProducts[index],
-                ),
-              ),
-            ),
-            SizedBox(height: mobile ? 64 : 118),
-            const WebReveal(
-              child: SectionHeading(
-                index: '02.',
-                title: 'Best Sellers',
-              ),
-            ),
-            SizedBox(height: mobile ? 18 : 24),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: bestProducts.length,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: mobile ? 2 : 4,
-                crossAxisSpacing: mobile ? 10 : 16,
-                mainAxisSpacing: 30,
-                childAspectRatio: mobile ? 0.60 : 0.61,
-              ),
-              itemBuilder: (_, index) => WebReveal(
-                delay: Duration(
-                  milliseconds: index * 55,
-                ),
-                child: ProductCard(
-                  product: bestProducts[index],
-                ),
-              ),
-            ),
-            SizedBox(height: mobile ? 72 : 142),
-            if (home?.classicVisible == true)
+            if (home?.classicVisible == true) ...[
               _editorialSection(
                 context,
                 section: classic,
                 fallbackImage: classic?.mediaType == 'video'
                     ? ''
                     : home!.classicImageDataUrl ?? '',
-                eyebrow: '03.  THE EDIT  /  REFINED UTILITY',
+                eyebrow: '${nextSectionIndex()}  THE EDIT  /  REFINED UTILITY',
                 defaultTitle: 'Shape first.\nDetail later.',
                 defaultBody:
                 '절제된 구조와 부드러운 볼륨, 손끝에 느껴지는 질감에 집중했습니다. 과장하지 않은 실루엣이 자연스럽게 정돈되고, 입을수록 고유한 분위기가 더해지는 옷을 제안합니다.',
                 defaultButton: '에디트 보기',
               ),
-            SizedBox(height: mobile ? 72 : 142),
-            const WebReveal(
-              child: SectionHeading(
-                index: '04.',
-                title: 'Editor’s Selection',
-              ),
-            ),
-            SizedBox(height: mobile ? 18 : 24),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: products.length >= 6 ? 3 : products.length,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: mobile ? 1 : 3,
-                crossAxisSpacing: 20,
-                mainAxisSpacing: 34,
-                childAspectRatio: mobile ? 0.68 : 0.67,
-              ),
-              itemBuilder: (_, index) => WebReveal(
-                delay: Duration(
-                  milliseconds: index * 80,
-                ),
-                child: ProductCard(
-                  product: products[(index + 2) % products.length],
+              SizedBox(height: mobile ? 72 : 142),
+            ],
+            if (products.isNotEmpty) ...[
+              WebReveal(
+                child: SectionHeading(
+                  index: nextSectionIndex(),
+                  title: 'Editor’s Selection',
                 ),
               ),
-            ),
-            SizedBox(height: mobile ? 74 : 146),
+              SizedBox(height: mobile ? 18 : 24),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: products.length >= 6 ? 3 : products.length,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: mobile ? 1 : 3,
+                  crossAxisSpacing: 20,
+                  mainAxisSpacing: 34,
+                  childAspectRatio: mobile ? 0.68 : 0.67,
+                ),
+                itemBuilder: (_, index) => WebReveal(
+                  delay: Duration(
+                    milliseconds: index * 80,
+                  ),
+                  child: ProductCard(
+                    product: products[(index + 2) % products.length],
+                  ),
+                ),
+              ),
+              SizedBox(height: mobile ? 74 : 146),
+            ],
             if (home?.sectionFor('collection_statement') case final section?)
               if (section.mediaType != 'video' &&
                   section.mediaUrl?.isNotEmpty == true) ...[
@@ -260,7 +275,7 @@ class HomePage extends ConsumerWidget {
                 ),
                 SizedBox(height: mobile ? 74 : 140),
               ],
-            if (home?.workVisible == true)
+            if (home?.workVisible == true) ...[
               _editorialSection(
                 context,
                 section: work,
@@ -268,13 +283,14 @@ class HomePage extends ConsumerWidget {
                 fallbackImage: work?.mediaType == 'video'
                     ? ''
                     : home!.workImageDataUrl ?? '',
-                eyebrow: '05.  THE STORY  /  SUBTLE STREET',
+                eyebrow: '${nextSectionIndex()}  THE STORY  /  SUBTLE STREET',
                 defaultTitle: 'Made to move.\nBuilt to remain.',
                 defaultBody:
                 '움직임에 따라 옷의 인상은 달라집니다. 길게 떨어지는 선과 차분한 레이어, 균형 잡힌 비율이 장식보다 실루엣 자체를 천천히 드러내도록 설계했습니다.',
                 defaultButton: '스토리 보기',
               ),
-            SizedBox(height: mobile ? 70 : 136),
+              SizedBox(height: mobile ? 70 : 136),
+            ],
 
             for (final section
             in home?.sections ?? const <PublicHomeSection>[])
@@ -286,7 +302,12 @@ class HomePage extends ConsumerWidget {
               }.contains(section.contentKey) &&
                   !(section.contentKey == 'collection_statement' &&
                       section.mediaType != 'video' &&
-                      section.mediaUrl?.isNotEmpty == true)) ...[
+                      section.mediaUrl?.isNotEmpty == true) &&
+                  (section.products.any((product) => product.isVisible) ||
+                      (section.products.isEmpty &&
+                          (section.mediaUrl?.isNotEmpty == true ||
+                              section.mainText.isNotEmpty ||
+                              section.subText.isNotEmpty)))) ...[
                 _additionalHomeSection(context, section, mobile),
                 SizedBox(height: mobile ? 56 : 100),
               ],

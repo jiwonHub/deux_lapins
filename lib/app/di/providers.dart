@@ -16,6 +16,11 @@ import 'package:deux_lapins/features/auth/data/repositories/email_auth_repositor
 import 'package:deux_lapins/features/auth/data/repositories/shared_preferences_remembered_email_repository.dart';
 import 'package:deux_lapins/features/auth/domain/repositories/remembered_email_repository.dart';
 import 'package:deux_lapins/features/orders/data/repositories/order_repository_impl.dart';
+import 'package:deux_lapins/features/payments/data/repositories/payment_repository_impl.dart';
+import 'package:deux_lapins/features/payments/domain/repositories/payment_repository.dart';
+import 'package:deux_lapins/features/payments/domain/services/payment_window.dart';
+import 'package:deux_lapins/features/payments/data/services/payment_window_unsupported.dart'
+if (dart.library.js_interop) 'package:deux_lapins/features/payments/data/services/payment_window_web.dart';
 import 'package:deux_lapins/features/inquiries/data/repositories/inquiry_repository_impl.dart';
 import 'package:deux_lapins/core/network/rest_api_client.dart';
 import 'package:deux_lapins/features/store_settings/data/repositories/store_settings_repository_impl.dart';
@@ -96,6 +101,14 @@ final inquiryRepositoryProvider = Provider<InquiryRepository>(
 
 final orderRepositoryProvider = Provider<OrderRepository>(
       (ref) => OrderRepositoryImpl(ref.watch(restApiClientProvider)),
+);
+
+final paymentRepositoryProvider = Provider<PaymentRepository>(
+      (ref) => PaymentRepositoryImpl(ref.watch(restApiClientProvider)),
+);
+
+final paymentWindowProvider = Provider<PaymentWindow>(
+      (ref) => PaymentWindowImpl(),
 );
 
 final wishlistRepositoryProvider = Provider<WishlistRepository>(

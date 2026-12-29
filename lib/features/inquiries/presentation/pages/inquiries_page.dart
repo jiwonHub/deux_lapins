@@ -189,8 +189,8 @@ class _InquiriesPageState extends ConsumerState<InquiriesPage> {
                         _type = value ??
                             CustomerInquiryType.oneToOne;
 
-                        if (_type ==
-                            CustomerInquiryType.oneToOne) {
+                        if (_type !=
+                            CustomerInquiryType.product) {
                           _productId = null;
                         }
                       }),

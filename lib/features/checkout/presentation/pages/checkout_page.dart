@@ -150,6 +150,22 @@ class CheckoutPage extends ConsumerWidget {
         const SizedBox(height: 16),
         _field('상세 주소', checkout.detailAddress, ref.read(checkoutViewModelProvider.notifier).setDetailAddress,
             key: ValueKey('detail-${checkout.addressSearchRevision}')),
+        const SizedBox(height: 16),
+        TextFormField(
+          initialValue: checkout.deliveryMemo,
+          enabled: !checkout.submitting,
+          minLines: 2,
+          maxLines: 4,
+          maxLength: 200,
+          onChanged: ref
+              .read(checkoutViewModelProvider.notifier)
+              .setDeliveryMemo,
+          decoration: const InputDecoration(
+            labelText: '배송 메모 (선택)',
+            hintText: '배송 시 요청사항을 입력해주세요.',
+            alignLabelWithHint: true,
+          ),
+        ),
         const SizedBox(height: 10),
         CheckboxListTile(
           value: checkout.saveAddress,
@@ -169,9 +185,8 @@ class CheckoutPage extends ConsumerWidget {
         const _StepTitle(number: '02', title: '결제 안내'),
         const SizedBox(height: 14),
         const Text(
-          '현재는 실제 주문 생성 기능만 연동되어 있습니다. '
-              '주문 접수 시 서버에 주문이 생성되며, '
-              '결제 승인은 별도 연동 후 진행됩니다.',
+          '주문을 접수한 후 최종 결제 금액을 확인하고 '
+              '토스페이먼츠 카드·간편결제창에서 결제할 수 있습니다.',
           style: TextStyle(
             fontSize: 12,
             color: AppTheme.muted,
@@ -368,7 +383,7 @@ class CheckoutPage extends ConsumerWidget {
                     ? '주문 처리 중...'
                     : total == null
                     ? '주문 금액 확인 중...'
-                    : '${formatPrice(total)} 주문 접수하기  →',
+                    : '${formatPrice(total)} 결제 단계로 이동  →',
               ),
             ),
           ),

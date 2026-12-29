@@ -152,7 +152,7 @@ class _OrderClaimSectionState extends ConsumerState<OrderClaimSection> {
                       validator: (value) => (value?.trim().length ?? 0) < 2
                           ? '사유를 2자 이상 입력해주세요.' : null,
                     ),
-                    const Text('신청은 실제 서버에 접수됩니다. 환불과 택배 회수는 별도로 처리됩니다.'),
+                    const Text('신청 접수 후 환불 및 상품 회수는 별도로 진행됩니다.'),
                   ],
                 ),
               ),
@@ -228,13 +228,14 @@ class _OrderClaimSectionState extends ConsumerState<OrderClaimSection> {
         if (state.loading && state.orderId == widget.order.id)
           const LinearProgressIndicator(minHeight: 2),
         if (state.errorMessage != null && state.orderId == widget.order.id)
-          Text('클레임 조회: ${state.errorMessage}',
+          Text('취소·교환·반품 내역을 확인하지 못했습니다: ${state.errorMessage}',
               style: const TextStyle(color: AppTheme.muted)),
         const SizedBox(height: 12),
         if (widget.order.paymentStatus == 'pending')
           const Padding(
             padding: EdgeInsets.only(bottom: 14),
-            child: Text('결제 대기 주문은 위의 「결제 전 주문 취소」를 이용해주세요.',
+            child: Text('결제 대기 주문은 주문 상세 상단에서 결제 또는 취소할 수 있습니다. '
+                '결제 결과 확인 중에는 취소할 수 없습니다.',
                 style: TextStyle(fontSize: 12, color: AppTheme.muted)),
           ),
         ...widget.order.items.map((item) {
@@ -252,7 +253,7 @@ class _OrderClaimSectionState extends ConsumerState<OrderClaimSection> {
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Text('${claim.type.label} ${claim.quantity}개 · '
                       '${claim.processLabel}'
-                      '${claim.refundStatus == 'completed' ? ' · 환불 처리 완료(서버 기록)' : ''}'
+                      '${claim.refundStatus == 'completed' ? ' · 환불 처리 내역 확인' : ''}'
                       '${claim.adminMemo.isNotEmpty ? ' · ${claim.adminMemo}' : ''}',
                       style: const TextStyle(fontSize: 12, color: AppTheme.muted)),
                 )),
@@ -266,7 +267,7 @@ class _OrderClaimSectionState extends ConsumerState<OrderClaimSection> {
             ),
           );
         }),
-        const Text('환불 상태는 서버의 처리 기록을 표시하며, 실제 PG 환불 완료를 보장하지 않습니다.',
+        const Text('실제 환불 반영 여부는 이용하신 결제수단의 결제 내역에서 확인해주세요.',
             style: TextStyle(fontSize: 11, color: AppTheme.muted)),
       ],
     );
