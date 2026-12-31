@@ -1,4 +1,6 @@
 import 'package:deux_lapins/app/di/providers.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
+import 'package:deux_lapins/shared/widgets/app_notice.dart';
 import 'package:deux_lapins/features/auth/presentation/viewmodels/auth_view_model.dart';
 import 'package:deux_lapins/core/theme/app_theme.dart';
 import 'package:deux_lapins/core/theme/app_typography.dart';
@@ -104,14 +106,13 @@ class _InquiriesPageState extends ConsumerState<InquiriesPage> {
       _question.clear();
       setState(() => _secret = false);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('문의가 접수되었습니다.')),
-      );
+      AppNotice.success('문의가 접수되었습니다.');
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('문의 등록 실패: $error')),
+      AppNotice.error(
+        error,
+        fallback: '문의를 등록하지 못했습니다. 다시 시도해주세요.',
       );
     }
   }
@@ -418,7 +419,7 @@ class _InquiriesPageState extends ConsumerState<InquiriesPage> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text(
-                    '문의 조회 오류: ${state.error}',
+                    state.error ?? '문의 내역을 불러오지 못했습니다.',
                     style: const TextStyle(color: Colors.red),
                   ),
                 ),
@@ -473,7 +474,10 @@ class _InquiriesPageState extends ConsumerState<InquiriesPage> {
                                 if (detail.isLoading)
                                   const LinearProgressIndicator(minHeight: 2),
                                 if (detail.hasError)
-                                  Text('문의 상세 조회 실패: ${detail.error}',
+                                  Text(CustomerError.message(
+                                    detail.error,
+                                    fallback: '문의 상세 내용을 불러오지 못했습니다.',
+                                  ),
                                       style: const TextStyle(color: Colors.red)),
                                 if (current.productName != null)
                                   Text('상품: ${current.productName}'),

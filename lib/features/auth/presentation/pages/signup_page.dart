@@ -1,4 +1,5 @@
 import 'package:deux_lapins/app/app_routes.dart';
+import 'package:deux_lapins/shared/widgets/app_notice.dart';
 import 'package:deux_lapins/core/theme/app_theme.dart';
 import 'package:deux_lapins/core/theme/app_typography.dart';
 import 'package:deux_lapins/features/auth/domain/models/email_signup_details.dart';
@@ -105,9 +106,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
   void _verifyExisting() {
     final email = _email.text.trim();
     if (!_emailIsValid(email)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('인증할 이메일 주소를 먼저 정확히 입력해주세요.')),
-      );
+      AppNotice.warning('인증할 이메일 주소를 먼저 확인해주세요.');
       return;
     }
     setState(() => _codeError = null);

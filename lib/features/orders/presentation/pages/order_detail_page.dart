@@ -1,4 +1,6 @@
 import 'package:deux_lapins/app/app_routes.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
+import 'package:deux_lapins/shared/widgets/app_notice.dart';
 import 'package:deux_lapins/app/di/providers.dart';
 import 'package:deux_lapins/core/theme/app_theme.dart';
 import 'package:deux_lapins/core/theme/app_typography.dart';
@@ -68,14 +70,15 @@ class _OrderDetailPageState extends ConsumerState<OrderDetailPage> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(confirmPurchase ? '구매확정되었습니다.' : '주문이 취소되었습니다.'),
-      ));
+      AppNotice.success(
+        confirmPurchase ? '구매확정되었습니다.' : '주문이 취소되었습니다.',
+      );
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('주문 처리 실패: $error')),
+      AppNotice.error(
+        error,
+        fallback: '주문을 처리하지 못했습니다. 다시 시도해주세요.',
       );
     } finally {
       if (mounted) setState(() => _updatingOrder = false);
@@ -110,7 +113,10 @@ class _OrderDetailPageState extends ConsumerState<OrderDetailPage> {
       return Center(
         child: Text(
           detail?.hasError == true
-              ? '주문 상세 조회 실패: ${detail!.error}'
+              ? CustomerError.message(
+            detail!.error,
+            fallback: '주문 상세 정보를 불러오지 못했습니다.',
+          )
               : '해당 주문을 찾을 수 없습니다.',
         ),
       );
@@ -370,7 +376,10 @@ class _ItemTrackingStatusState
 
               if (snapshot.hasError) {
                 return Text(
-                  '배송조회 실패: ${snapshot.error}',
+                  CustomerError.message(
+                    snapshot.error,
+                    fallback: '배송 정보를 불러오지 못했습니다.',
+                  ),
                 );
               }
 

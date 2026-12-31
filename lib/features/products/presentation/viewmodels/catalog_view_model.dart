@@ -1,4 +1,5 @@
 import 'package:deux_lapins/app/di/providers.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
 import 'package:deux_lapins/features/products/domain/models/product.dart';
 import 'package:deux_lapins/features/products/domain/models/product_category.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -205,7 +206,13 @@ class CatalogViewModel extends Notifier<CatalogState> {
       final products = await ref.read(catalogRepositoryProvider).getProducts();
       state = state.copyWith(products: products, loading: false);
     } catch (error) {
-      state = state.copyWith(loading: false, errorMessage: '$error');
+      state = state.copyWith(
+        loading: false,
+        errorMessage: CustomerError.report(
+          error,
+          fallback: '상품을 불러오지 못했습니다. 다시 시도해주세요.',
+        ),
+      );
     }
   }
 

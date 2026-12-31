@@ -1,4 +1,5 @@
 import 'package:deux_lapins/core/theme/app_theme.dart';
+import 'package:deux_lapins/shared/widgets/app_notice.dart';
 import 'package:deux_lapins/core/theme/app_typography.dart';
 import 'package:deux_lapins/shared/utils/address_search.dart';
 import 'package:deux_lapins/features/account/domain/models/member_profile.dart';
@@ -73,11 +74,9 @@ class AddressesPage extends ConsumerWidget {
                           } catch (error) {
                             if (!dialogContext.mounted) return;
 
-                            ScaffoldMessenger.maybeOf(dialogContext)
-                                ?.showSnackBar(
-                              SnackBar(
-                                content: Text('주소 검색 실패: $error'),
-                              ),
+                            AppNotice.error(
+                              error,
+                              fallback: '주소를 검색하지 못했습니다. 다시 시도해주세요.',
                             );
                           }
                         },
@@ -153,13 +152,12 @@ class AddressesPage extends ConsumerWidget {
     try {
       await ref.read(accountViewModelProvider.notifier).saveAddress(value);
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('배송지를 저장했습니다.')),
-      );
+      AppNotice.success('배송지를 저장했습니다.');
     } catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('배송지 저장 실패: $error')),
+      AppNotice.error(
+        error,
+        fallback: '배송지를 저장하지 못했습니다. 다시 시도해주세요.',
       );
     }
   }
@@ -185,8 +183,9 @@ class AddressesPage extends ConsumerWidget {
       await ref.read(accountViewModelProvider.notifier).deleteAddress(addressId);
     } catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('배송지 삭제 실패: $error')),
+      AppNotice.error(
+        error,
+        fallback: '배송지를 삭제하지 못했습니다. 다시 시도해주세요.',
       );
     }
   }
@@ -198,8 +197,9 @@ class AddressesPage extends ConsumerWidget {
       await ref.read(accountViewModelProvider.notifier).setDefaultAddress(addressId);
     } catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('기본 배송지 설정 실패: $error')),
+      AppNotice.error(
+        error,
+        fallback: '기본 배송지를 변경하지 못했습니다. 다시 시도해주세요.',
       );
     }
   }
@@ -244,7 +244,7 @@ class AddressesPage extends ConsumerWidget {
             if (state.loading)
               const LinearProgressIndicator(minHeight: 2)
             else if (state.errorMessage != null && state.memberId == null)
-              Text('배송지 조회 실패: ${state.errorMessage}')
+              Text(state.errorMessage!)
             else if (state.addresses.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 18),

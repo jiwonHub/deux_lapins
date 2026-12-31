@@ -1,4 +1,5 @@
 import 'package:deux_lapins/app/di/providers.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
 import 'package:deux_lapins/features/account/domain/models/member_profile.dart';
 import 'package:deux_lapins/features/orders/domain/models/order.dart';
 import 'package:deux_lapins/features/products/domain/models/product.dart';
@@ -379,8 +380,8 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
             ),
           );
         } catch (error) {
-          addressSaveError = '주문은 완료됐지만 기본 배송지 저장에 실패했습니다: $error';
-          debugPrint('[CHECKOUT] $addressSaveError');
+          addressSaveError = '주문은 접수되었지만 기본 배송지를 저장하지 못했습니다.';
+          debugPrint('[CHECKOUT] 기본 배송지 저장 실패: $error');
         }
       }
 
@@ -428,7 +429,13 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
 
       return order;
     } catch (error) {
-      state = state.copyWith(submitting: false, errorMessage: '$error');
+      state = state.copyWith(
+        submitting: false,
+        errorMessage: CustomerError.report(
+          error,
+          fallback: '주문 접수 결과를 확인하지 못했습니다. 주문 정보를 확인한 후 다시 시도해주세요.',
+        ),
+      );
       rethrow;
     }
   }

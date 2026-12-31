@@ -1,4 +1,5 @@
 import 'package:deux_lapins/app/app_routes.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
 import 'package:deux_lapins/core/theme/app_motion.dart';
 import 'package:deux_lapins/core/responsive/app_breakpoints.dart';
 import 'package:deux_lapins/features/journals/presentation/viewmodels/journal_view_model.dart';
@@ -35,7 +36,12 @@ class JournalPage extends ConsumerWidget {
       return Center(
         child: TextButton(
           onPressed: () => ref.invalidate(publicJournalsProvider),
-          child: Text('저널 조회 실패 · 다시 시도: ${result.error}'),
+          child: Text(
+            CustomerError.message(
+              result.error,
+              fallback: '저널을 불러오지 못했습니다. 다시 시도해주세요.',
+            ),
+          ),
         ),
       );
     }

@@ -1,4 +1,6 @@
 import 'package:deux_lapins/core/responsive/app_breakpoints.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
+import 'package:deux_lapins/shared/widgets/app_notice.dart';
 import 'package:deux_lapins/core/theme/app_motion.dart';
 import 'package:deux_lapins/core/theme/app_theme.dart';
 import 'package:deux_lapins/core/theme/app_typography.dart';
@@ -235,7 +237,10 @@ class _ProductInquiriesSectionState
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '${result.error}',
+                    CustomerError.message(
+                      result.error,
+                      fallback: '잠시 후 다시 시도해주세요.',
+                    ),
                     textAlign: TextAlign.center,
                     style: AppTypography.body(
                       fontSize: 11,
@@ -766,11 +771,7 @@ Future<bool> openProductInquiryEditor(
   final userId = ref.read(authViewModelProvider).user?.id;
 
   if (userId == null) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('상품 문의 작성은 로그인이 필요합니다.'),
-      ),
-    );
+    AppNotice.warning('상품 문의 작성은 로그인이 필요합니다.');
 
     return false;
   }
@@ -835,11 +836,7 @@ Future<bool> openProductInquiryEditor(
   }
 
   if (saved == true && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('상품 문의가 등록되었습니다.'),
-      ),
-    );
+    AppNotice.success('상품 문의가 등록되었습니다.');
   }
 
   return saved == true;
@@ -928,7 +925,10 @@ class _ProductInquiryEditorState
       if (!mounted) return;
 
       setState(() {
-        _error = '문의 등록 실패: $error';
+        _error = CustomerError.report(
+          error,
+          fallback: '문의를 등록하지 못했습니다. 다시 시도해주세요.',
+        );
       });
     } finally {
       if (mounted) {

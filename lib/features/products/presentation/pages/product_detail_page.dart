@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:deux_lapins/core/network/customer_error.dart';
+import 'package:deux_lapins/shared/widgets/app_notice.dart';
 import 'dart:convert';
 
 import 'package:deux_lapins/app/app_routes.dart';
@@ -132,11 +134,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
 
       setState(() => _pendingImageIndex = null);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('이미지를 불러올 수 없습니다.'),
-        ),
-      );
+      AppNotice.failure('이미지를 불러올 수 없습니다.');
     }
   }
 
@@ -191,7 +189,14 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
           );
         }
         if (snapshot.hasError) {
-          return Center(child: Text('상품 조회 실패: ${snapshot.error}'));
+          return Center(
+            child: Text(
+              CustomerError.message(
+                snapshot.error,
+                fallback: '상품을 불러오지 못했습니다. 다시 시도해주세요.',
+              ),
+            ),
+          );
         }
         final product = snapshot.data;
         if (product == null) {
@@ -1111,8 +1116,9 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                     } catch (error) {
                       if (!mounted) return;
 
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('장바구니 추가 실패: $error')),
+                      AppNotice.error(
+                        error,
+                        fallback: '상품을 장바구니에 담지 못했습니다. 다시 시도해주세요.',
                       );
                     }
                   },
@@ -1166,9 +1172,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                 ? null
                 : () {
                     if (!auth.isLoggedIn) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('구매하려면 먼저 로그인해주세요.')),
-                      );
+                      AppNotice.warning('구매하려면 먼저 로그인해주세요.');
                       context.go(AppRoutePath.login);
                       return;
                     }
@@ -1179,8 +1183,9 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                           .startDirectPurchaseOptions(product, selectedOptions);
                       context.go(AppRoutePath.checkout);
                     } catch (error) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('구매 옵션 확인 실패: $error')),
+                      AppNotice.error(
+                        error,
+                        fallback: '구매 옵션을 확인하지 못했습니다. 다시 시도해주세요.',
                       );
                     }
                   },
@@ -1203,8 +1208,9 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                       } catch (error) {
                         if (!mounted) return;
 
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('위시리스트 변경 실패: $error')),
+                        AppNotice.error(
+                          error,
+                          fallback: '위시리스트를 변경하지 못했습니다. 다시 시도해주세요.',
                         );
                       }
                     },
@@ -1267,7 +1273,10 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
               ].join('\n');
             },
             loading: () => '배송 정보 조회 중...',
-            error: (error, _) => '배송 정보 조회 실패: $error',
+            error: (error, _) => CustomerError.message(
+              error,
+              fallback: '배송 정보를 불러오지 못했습니다.',
+            ),
           ),
         ),
         _infoRow(
@@ -1282,7 +1291,10 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                 '반송 주소: ${settings.returnAddress!.trim()}',
             ].join('\n'),
             loading: () => '안내 조회 중...',
-            error: (error, _) => '안내 조회 실패: $error',
+            error: (error, _) => CustomerError.message(
+              error,
+              fallback: '안내 정보를 불러오지 못했습니다.',
+            ),
           ),
         ),
         _infoRow(
@@ -1300,7 +1312,10 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
               return lines.isEmpty ? '고객센터 정보가 등록되지 않았습니다.' : lines.join('\n');
             },
             loading: () => '고객센터 정보 조회 중...',
-            error: (error, _) => '고객센터 조회 실패: $error',
+            error: (error, _) => CustomerError.message(
+              error,
+              fallback: '고객센터 정보를 불러오지 못했습니다.',
+            ),
           ),
         ),
         const SizedBox(height: 12),

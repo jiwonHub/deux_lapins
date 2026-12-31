@@ -1,4 +1,5 @@
 import 'package:deux_lapins/app/app_routes.dart';
+import 'package:deux_lapins/shared/widgets/app_notice.dart';
 import 'package:deux_lapins/core/theme/app_theme.dart';
 import 'package:deux_lapins/core/theme/app_typography.dart';
 import 'package:deux_lapins/features/orders/presentation/widgets/account_orders_overview.dart';
@@ -579,7 +580,7 @@ class AccountPage extends ConsumerWidget {
                     if (account.errorMessage != null) ...[
                       const SizedBox(height: 8),
                       Text(
-                        '회원정보 조회 실패: ${account.errorMessage}',
+                        account.errorMessage!,
                         style: const TextStyle(
                           fontSize: 11,
                           color: Colors.red,
@@ -599,19 +600,17 @@ class AccountPage extends ConsumerWidget {
                 onPressed: auth.loading
                     ? null
                     : () async {
-                  final messenger = ScaffoldMessenger.of(context);
 
                   try {
                     await ref
                         .read(authViewModelProvider.notifier)
                         .signOut();
                   } catch (error) {
-                    if (!messenger.mounted) return;
+                    if (!context.mounted) return;
 
-                    messenger.showSnackBar(
-                      SnackBar(
-                        content: Text('로그아웃 실패: $error'),
-                      ),
+                    AppNotice.error(
+                      error,
+                      fallback: '로그아웃하지 못했습니다. 다시 시도해주세요.',
                     );
                   }
                 },

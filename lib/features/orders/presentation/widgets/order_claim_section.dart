@@ -1,4 +1,5 @@
 import 'package:deux_lapins/core/theme/app_theme.dart';
+import 'package:deux_lapins/shared/widgets/app_notice.dart';
 import 'package:deux_lapins/features/orders/domain/models/order.dart';
 import 'package:deux_lapins/features/orders/domain/models/order_claim.dart';
 import 'package:deux_lapins/features/products/domain/models/product.dart';
@@ -193,15 +194,12 @@ class _OrderClaimSectionState extends ConsumerState<OrderClaimSection> {
       );
 
       if (!mounted || widget.order.id != orderId) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('신청이 접수됐습니다. (신청 번호: ${claim.id})'),
-        ),
-      );
+      AppNotice.success('신청이 접수됐습니다. (신청 번호: ${claim.id})');
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('신청 실패: $error')),
+      AppNotice.error(
+        error,
+        fallback: '신청을 접수하지 못했습니다. 다시 시도해주세요.',
       );
     }
   }
@@ -229,7 +227,7 @@ class _OrderClaimSectionState extends ConsumerState<OrderClaimSection> {
         if (state.loading && state.orderId == widget.order.id)
           const LinearProgressIndicator(minHeight: 2),
         if (state.errorMessage != null && state.orderId == widget.order.id)
-          Text('취소·교환·반품 내역을 확인하지 못했습니다: ${state.errorMessage}',
+          Text(state.errorMessage!,
               style: const TextStyle(color: AppTheme.muted)),
         const SizedBox(height: 12),
         if (widget.order.paymentStatus == 'pending')

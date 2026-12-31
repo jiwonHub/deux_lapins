@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:deux_lapins/shared/widgets/app_notice.dart';
 import 'dart:math' as math;
 
 import 'package:deux_lapins/app/app_routes.dart';
@@ -645,10 +646,9 @@ class _AppHeaderState extends ConsumerState<AppHeader> {
                                 } catch (error) {
                                   if (!mounted) return;
 
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('로그아웃 실패: $error'),
-                                    ),
+                                  AppNotice.error(
+                                    error,
+                                    fallback: '로그아웃하지 못했습니다. 다시 시도해주세요.',
                                   );
                                 }
                               },
@@ -688,13 +688,9 @@ class _AppHeaderState extends ConsumerState<AppHeader> {
                                         context.go(AppRoutePath.home);
                                       } catch (error) {
                                         if (!mounted) return;
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              '로그아웃 실패: $error',
-                                            ),
-                                          ),
+                                        AppNotice.error(
+                                          error,
+                                          fallback: '로그아웃하지 못했습니다. 다시 시도해주세요.',
                                         );
                                       }
                                     },

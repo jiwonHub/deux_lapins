@@ -1,4 +1,5 @@
 import 'package:deux_lapins/core/theme/app_theme.dart';
+import 'package:deux_lapins/shared/widgets/app_notice.dart';
 import 'package:deux_lapins/core/theme/app_typography.dart';
 import 'package:deux_lapins/features/products/presentation/viewmodels/search_history_view_model.dart';
 import 'package:flutter/material.dart';
@@ -129,11 +130,7 @@ class RecentSearchesSection extends ConsumerWidget {
     } catch (_) {
       if (!context.mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('검색 기록을 삭제하지 못했습니다.'),
-        ),
-      );
+      AppNotice.failure('검색 기록을 삭제하지 못했습니다.');
     }
   }
 }

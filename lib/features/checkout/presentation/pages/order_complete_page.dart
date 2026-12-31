@@ -1,4 +1,6 @@
 import 'package:deux_lapins/app/app_routes.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
+import 'package:deux_lapins/shared/widgets/app_notice.dart';
 import 'package:deux_lapins/core/theme/app_theme.dart';
 import 'package:deux_lapins/shared/utils/price_formatter.dart';
 import 'package:deux_lapins/features/orders/presentation/viewmodels/orders_view_model.dart';
@@ -142,7 +144,10 @@ class OrderCompletePage extends ConsumerWidget {
                 const SizedBox(height: 18),
                 if (paymentError != null)
                   Text(
-                    paymentError!,
+                    CustomerError.message(
+                      paymentError,
+                      fallback: '결제가 완료되지 않았습니다. 결제 상태를 확인해주세요.',
+                    ),
                     textAlign: TextAlign.center,
                     style: AppTypography.body(color: Colors.red),
                   ),
@@ -163,8 +168,9 @@ class OrderCompletePage extends ConsumerWidget {
                       ));
                     } catch (error) {
                       if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('$error')),
+                      AppNotice.error(
+                        error,
+                        fallback: '결제 진행 상태를 확인하지 못했습니다. 주문 내역에서 결제 상태를 확인해주세요.',
                       );
                     }
                   },

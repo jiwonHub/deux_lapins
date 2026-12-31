@@ -1,5 +1,5 @@
 import 'package:deux_lapins/app/di/providers.dart';
-import 'package:deux_lapins/core/network/rest_api_client.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
 import 'package:deux_lapins/features/auth/domain/models/auth_user.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -210,9 +210,10 @@ class AuthViewModel extends Notifier<AuthState> {
 
         state = state.copyWith(
           loading: false,
-          errorMessage: error is ApiHttpException || error is ApiRequestException
-              ? error.toString()
-              : '로그인 중 오류가 발생했습니다. 다시 시도해주세요.',
+          errorMessage: CustomerError.report(
+            error,
+            fallback: '로그인 중 오류가 발생했습니다. 다시 시도해주세요.',
+          ),
         );
       }
 
@@ -249,7 +250,10 @@ class AuthViewModel extends Notifier<AuthState> {
 
       state = state.copyWith(
         loading: false,
-        errorMessage: '로그아웃 중 오류가 발생했습니다: $error',
+        errorMessage: CustomerError.report(
+          error,
+          fallback: '로그아웃하지 못했습니다. 다시 시도해주세요.',
+        ),
       );
 
       rethrow;

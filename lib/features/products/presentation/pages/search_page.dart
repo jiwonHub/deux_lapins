@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:deux_lapins/core/network/customer_error.dart';
 
 import 'package:deux_lapins/core/theme/app_motion.dart';
 import 'package:deux_lapins/core/theme/app_theme.dart';
@@ -158,7 +159,12 @@ class SearchPage extends ConsumerWidget {
             error: (error, _) => Row(
               children: [
                 Expanded(
-                  child: Text('카테고리 조회 실패: $error'),
+                  child: Text(
+                    CustomerError.message(
+                      error,
+                      fallback: '카테고리를 불러오지 못했습니다.',
+                    ),
+                  ),
                 ),
                 TextButton(
                   onPressed: () =>

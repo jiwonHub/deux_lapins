@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:deux_lapins/core/network/customer_error.dart';
 import 'dart:math';
 
 import 'package:deux_lapins/app/di/providers.dart';
@@ -82,7 +83,10 @@ class OrderClaimsViewModel extends Notifier<OrderClaimsState> {
       state = OrderClaimsState(
         orderId: orderId,
         claims: state.claims,
-        errorMessage: '$error',
+        errorMessage: CustomerError.report(
+          error,
+          fallback: '취소·교환·반품 내역을 불러오지 못했습니다. 다시 시도해주세요.',
+        ),
       );
     }
   }
@@ -194,7 +198,10 @@ class OrderClaimsViewModel extends Notifier<OrderClaimsState> {
       state = OrderClaimsState(
         orderId: request.orderId,
         claims: state.claims,
-        errorMessage: '$error',
+        errorMessage: CustomerError.report(
+          error,
+          fallback: '신청을 접수하지 못했습니다. 다시 시도해주세요.',
+        ),
       );
 
       rethrow;

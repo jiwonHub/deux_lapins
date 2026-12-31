@@ -192,7 +192,7 @@ class AccountOrdersOverview extends ConsumerWidget {
         else if (account.errorMessage != null)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 20),
-            child: Text('주문 조회 실패: ${account.errorMessage}'),
+            child: Text(account.errorMessage!),
           )
         else if (orders.isEmpty)
             const Padding(

@@ -1,4 +1,5 @@
 import 'package:deux_lapins/core/theme/app_theme.dart';
+import 'package:deux_lapins/shared/widgets/app_notice.dart';
 import 'package:deux_lapins/core/theme/app_typography.dart';
 import 'package:deux_lapins/features/account/presentation/viewmodels/account_view_model.dart';
 import 'package:deux_lapins/features/auth/presentation/viewmodels/auth_view_model.dart';
@@ -129,13 +130,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       phoneController.text,
                     );
                     if (!mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('프로필이 저장되었습니다')),
-                    );
+                    AppNotice.success('프로필을 저장했습니다.');
                   } catch (error) {
                     if (!mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('프로필 저장 실패: $error')),
+                    AppNotice.error(
+                      error,
+                      fallback: '프로필을 저장하지 못했습니다. 다시 시도해주세요.',
                     );
                   }
                 },

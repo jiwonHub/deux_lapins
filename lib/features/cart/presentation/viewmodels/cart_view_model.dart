@@ -1,4 +1,5 @@
 import 'package:deux_lapins/app/di/providers.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
 import 'package:deux_lapins/features/cart/domain/models/cart_item.dart';
 import 'package:deux_lapins/features/cart/domain/models/guest_cart_line.dart';
 import 'package:deux_lapins/features/products/domain/models/product.dart';
@@ -178,7 +179,10 @@ class CartViewModel extends Notifier<CartState> {
 
       state = state.copyWith(
         loading: false,
-        errorMessage: '$error',
+        errorMessage: CustomerError.report(
+          error,
+          fallback: '장바구니를 불러오지 못했습니다. 다시 시도해주세요.',
+        ),
       );
     }
   }
@@ -224,7 +228,10 @@ class CartViewModel extends Notifier<CartState> {
         selectedVariantIds:
         optimisticItems == null ? null : previousSelectedIds,
         saving: false,
-        errorMessage: '$error',
+        errorMessage: CustomerError.report(
+          error,
+          fallback: '장바구니를 변경하지 못했습니다. 다시 시도해주세요.',
+        ),
       );
       rethrow;
     }
@@ -706,7 +713,12 @@ class CartViewModel extends Notifier<CartState> {
 
     state = state.copyWith(
       selectedVariantIds: selectedIds,
-      errorMessage: failure?.toString(),
+      errorMessage: failure == null
+          ? null
+          : CustomerError.report(
+        failure,
+        fallback: '상품 옵션을 변경하지 못했습니다. 장바구니를 확인해주세요.',
+      ),
       clearError: failure == null,
     );
 

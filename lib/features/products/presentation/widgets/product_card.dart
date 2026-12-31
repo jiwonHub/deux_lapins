@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:deux_lapins/shared/widgets/app_notice.dart';
 
 import 'package:deux_lapins/app/app_routes.dart';
 import 'package:deux_lapins/core/responsive/app_breakpoints.dart';
@@ -250,12 +251,9 @@ class _ProductCardState extends ConsumerState<ProductCard> {
                             } catch (error) {
                               if (!mounted) return;
 
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    '위시리스트 변경 실패: $error',
-                                  ),
-                                ),
+                              AppNotice.error(
+                                error,
+                                fallback: '위시리스트를 변경하지 못했습니다. 다시 시도해주세요.',
                               );
                             }
                           },

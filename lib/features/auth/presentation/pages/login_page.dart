@@ -1,4 +1,6 @@
 import 'package:deux_lapins/app/app_routes.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
+import 'package:deux_lapins/shared/widgets/app_notice.dart';
 import 'package:deux_lapins/app/di/providers.dart';
 import 'package:deux_lapins/core/theme/app_theme.dart';
 import 'package:deux_lapins/core/theme/app_typography.dart';
@@ -289,11 +291,7 @@ class _EmailLoginFormState extends ConsumerState<_EmailLoginForm> {
     } catch (_) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('저장된 이메일을 삭제하지 못했습니다.'),
-        ),
-      );
+      AppNotice.failure('저장된 이메일을 삭제하지 못했습니다.');
     } finally {
       if (mounted) {
         setState(() {
@@ -408,16 +406,17 @@ class _EmailLoginFormState extends ConsumerState<_EmailLoginForm> {
                       Navigator.pop(dialogContext);
 
                       if (mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('비밀번호가 변경되었습니다. 다시 로그인해주세요.')),
-                        );
+                        AppNotice.success('비밀번호가 변경되었습니다. 다시 로그인해주세요.');
                       }
                     }
                   } catch (error) {
                     if (dialogContext.mounted) {
                       update(() {
                         requesting = false;
-                        errorMessage = '처리 실패: $error';
+                        errorMessage = CustomerError.report(
+                          error,
+                          fallback: '비밀번호를 변경하지 못했습니다. 다시 시도해주세요.',
+                        );
                       });
                     }
                   }

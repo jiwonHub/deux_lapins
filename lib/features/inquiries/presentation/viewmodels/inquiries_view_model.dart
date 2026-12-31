@@ -1,4 +1,5 @@
 import 'package:deux_lapins/app/di/providers.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
 import 'package:deux_lapins/features/inquiries/domain/models/customer_inquiry.dart';
 import 'package:deux_lapins/features/auth/presentation/viewmodels/auth_view_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -86,7 +87,10 @@ class CustomerInquiriesViewModel extends Notifier<CustomerInquiriesState> {
 
       state = state.copyWith(
         loading: false,
-        error: '$error',
+        error: CustomerError.report(
+          error,
+          fallback: '문의 내역을 불러오지 못했습니다. 다시 시도해주세요.',
+        ),
       );
     }
   }
@@ -170,7 +174,10 @@ class CustomerInquiriesViewModel extends Notifier<CustomerInquiriesState> {
 
       state = state.copyWith(
         saving: false,
-        error: '$error',
+        error: CustomerError.report(
+          error,
+          fallback: '문의를 등록하지 못했습니다. 다시 시도해주세요.',
+        ),
       );
       rethrow;
     }

@@ -142,7 +142,7 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
           else if (state.errorMessage != null)
             Padding(
               padding: const EdgeInsets.only(top: 24),
-              child: Text('주문내역 조회 실패: ${state.errorMessage}'),
+              child: Text(state.errorMessage!),
             )
           else if (visibleOrders.isEmpty)
               Padding(

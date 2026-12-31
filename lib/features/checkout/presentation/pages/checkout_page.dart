@@ -1,4 +1,5 @@
 import 'package:deux_lapins/app/app_routes.dart';
+import 'package:deux_lapins/shared/widgets/app_notice.dart';
 import 'package:deux_lapins/app/di/providers.dart';
 import 'package:deux_lapins/core/theme/app_theme.dart';
 import 'package:deux_lapins/core/theme/app_typography.dart';
@@ -364,9 +365,7 @@ class CheckoutPage extends ConsumerWidget {
                   final warning =
                       ref.read(checkoutViewModelProvider).errorMessage;
                   if (warning != null) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(warning)),
-                    );
+                    AppNotice.warning(warning);
                   }
 
                   context.go(
@@ -374,8 +373,9 @@ class CheckoutPage extends ConsumerWidget {
                   );
                 } catch (error) {
                   if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('주문 실패: $error')),
+                  AppNotice.error(
+                    error,
+                    fallback: '주문 접수 결과를 확인하지 못했습니다. 주문 정보를 확인한 후 다시 시도해주세요.',
                   );
                 }
               },

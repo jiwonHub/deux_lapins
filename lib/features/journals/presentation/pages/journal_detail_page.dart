@@ -1,4 +1,5 @@
 import 'package:deux_lapins/app/app_routes.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
 import 'package:deux_lapins/core/theme/app_theme.dart';
 import 'package:deux_lapins/core/theme/app_typography.dart';
 import 'package:deux_lapins/shared/widgets/app_image.dart';
@@ -33,7 +34,12 @@ class JournalDetailPage extends ConsumerWidget {
         child: TextButton(
           onPressed: () =>
               ref.invalidate(publicJournalProvider(journalId)),
-          child: Text('저널을 불러올 수 없습니다 · 다시 시도: $error'),
+          child: Text(
+            CustomerError.message(
+              error,
+              fallback: '저널을 불러오지 못했습니다. 다시 시도해주세요.',
+            ),
+          ),
         ),
       ),
       data: (journal) {

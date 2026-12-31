@@ -1,4 +1,6 @@
 import 'package:deux_lapins/app/app_routes.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
+import 'package:deux_lapins/shared/widgets/app_notice.dart';
 import 'package:deux_lapins/core/theme/app_motion.dart';
 import 'package:deux_lapins/core/theme/app_theme.dart';
 import 'package:flutter/foundation.dart' show listEquals;
@@ -206,10 +208,9 @@ class CartPage extends ConsumerWidget {
               } catch (error) {
                 if (!context.mounted) return;
 
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('선택 삭제 실패: $error'),
-                  ),
+                AppNotice.error(
+                  error,
+                  fallback: '선택한 상품을 삭제하지 못했습니다. 다시 시도해주세요.',
                 );
               }
             },
@@ -351,7 +352,10 @@ class CartPage extends ConsumerWidget {
                           )
                         else if (snapshot.hasError)
                           Text(
-                            '${snapshot.error}',
+                            CustomerError.message(
+                              snapshot.error,
+                              fallback: '상품 옵션을 불러오지 못했습니다.',
+                            ),
                             style: const TextStyle(
                               fontSize: 12,
                               color: Colors.red,
@@ -498,18 +502,13 @@ class CartPage extends ConsumerWidget {
 
       if (!context.mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('상품 옵션이 변경되었습니다.'),
-        ),
-      );
+      AppNotice.success('상품 옵션이 변경되었습니다.');
     } catch (error) {
       if (!context.mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('옵션 변경 실패: $error'),
-        ),
+      AppNotice.error(
+        error,
+        fallback: '상품 옵션을 변경하지 못했습니다. 장바구니를 확인해주세요.',
       );
     }
   }
@@ -529,8 +528,9 @@ class CartPage extends ConsumerWidget {
       }
     } catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('장바구니 변경 실패: $error')),
+      AppNotice.error(
+        error,
+        fallback: '장바구니를 변경하지 못했습니다. 다시 시도해주세요.',
       );
     }
   }
@@ -1019,11 +1019,7 @@ class CartPage extends ConsumerWidget {
                   ? null
                   : () {
                 if (!ref.read(authViewModelProvider).isLoggedIn) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('구매하려면 먼저 로그인해주세요.'),
-                    ),
-                  );
+                  AppNotice.warning('구매하려면 먼저 로그인해주세요.');
                   context.go(AppRoutePath.login);
                   return;
                 }

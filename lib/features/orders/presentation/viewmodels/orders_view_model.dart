@@ -1,4 +1,5 @@
 import 'package:deux_lapins/app/di/providers.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
 import 'package:deux_lapins/features/orders/domain/models/order.dart';
 import 'package:deux_lapins/features/auth/presentation/viewmodels/auth_view_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,7 +61,10 @@ class OrdersViewModel extends AutoDisposeNotifier<OrdersState> {
       state = OrdersState(
         orders: previousOrders,
         loading: false,
-        errorMessage: '$error',
+        errorMessage: CustomerError.report(
+          error,
+          fallback: '주문 내역을 불러오지 못했습니다. 다시 시도해주세요.',
+        ),
       );
     }
   }

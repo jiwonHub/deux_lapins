@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:deux_lapins/shared/widgets/app_notice.dart';
 import 'dart:js_interop';
 
 import 'package:flutter/material.dart';
@@ -141,13 +142,7 @@ Future<AddressSearchResult?> searchKoreanAddress(
 
                             if (zonecode.isEmpty ||
                                 selectedAddress.isEmpty) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    '우편번호 또는 주소를 확인할 수 없습니다.',
-                                  ),
-                                ),
-                              );
+                              AppNotice.warning('우편번호 또는 주소를 확인할 수 없습니다.');
                               return;
                             }
 
@@ -168,10 +163,9 @@ Future<AddressSearchResult?> searchKoreanAddress(
                       Navigator.of(dialogContext).pop();
 
                       if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('주소 검색 실패: $error'),
-                        ),
+                      AppNotice.error(
+                        error,
+                        fallback: '주소를 검색하지 못했습니다. 다시 시도해주세요.',
                       );
                     }
                   },

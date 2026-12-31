@@ -1,4 +1,5 @@
 import 'package:deux_lapins/app/di/providers.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
 import 'package:deux_lapins/features/auth/presentation/viewmodels/auth_view_model.dart';
 import 'package:deux_lapins/features/products/domain/models/product.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,7 +74,10 @@ class WishlistViewModel extends Notifier<WishlistState> {
 
       state = state.copyWith(
         loading: false,
-        errorMessage: '$error',
+        errorMessage: CustomerError.report(
+          error,
+          fallback: '위시리스트를 불러오지 못했습니다. 다시 시도해주세요.',
+        ),
       );
     }
   }
@@ -111,7 +115,10 @@ class WishlistViewModel extends Notifier<WishlistState> {
         state = state.copyWith(
           products: previous,
           saving: false,
-          errorMessage: '$error',
+          errorMessage: CustomerError.report(
+            error,
+            fallback: '위시리스트를 변경하지 못했습니다. 다시 시도해주세요.',
+          ),
         );
       }
       rethrow;

@@ -1,4 +1,5 @@
 import 'package:deux_lapins/app/app_routes.dart';
+import 'package:deux_lapins/shared/widgets/app_notice.dart';
 import 'package:deux_lapins/core/theme/app_theme.dart';
 import 'package:deux_lapins/core/theme/app_typography.dart';
 import 'package:deux_lapins/features/products/domain/models/product.dart';
@@ -343,11 +344,7 @@ class RecentlyViewedPage extends ConsumerWidget {
     } catch (_) {
       if (!context.mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('조회 기록을 삭제하지 못했습니다.'),
-        ),
-      );
+      AppNotice.failure('조회 기록을 삭제하지 못했습니다.');
     }
   }
 

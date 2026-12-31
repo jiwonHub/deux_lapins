@@ -1,4 +1,5 @@
 import 'package:deux_lapins/app/di/providers.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
 import 'package:deux_lapins/features/account/domain/models/member_profile.dart';
 import 'package:deux_lapins/features/orders/domain/models/order.dart';
 import 'package:deux_lapins/features/auth/presentation/viewmodels/auth_view_model.dart';
@@ -121,7 +122,13 @@ class AccountViewModel extends Notifier<AccountState> {
       }
 
       if (!isCurrent()) return;
-      state = state.copyWith(loading: false, errorMessage: '$error');
+      state = state.copyWith(
+        loading: false,
+        errorMessage: CustomerError.report(
+          error,
+          fallback: '회원정보를 불러오지 못했습니다. 다시 시도해주세요.',
+        ),
+      );
     }
   }
 
@@ -169,7 +176,10 @@ class AccountViewModel extends Notifier<AccountState> {
 
       state = state.copyWith(
         saving: false,
-        errorMessage: '$error',
+        errorMessage: CustomerError.report(
+          error,
+          fallback: '회원정보를 변경하지 못했습니다. 다시 시도해주세요.',
+        ),
       );
       rethrow;
     }

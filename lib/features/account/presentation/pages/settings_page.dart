@@ -1,4 +1,6 @@
 import 'package:deux_lapins/app/di/providers.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
+import 'package:deux_lapins/shared/widgets/app_notice.dart';
 import 'package:deux_lapins/features/auth/domain/models/email_signup_payload_mapper.dart';
 import 'package:deux_lapins/features/auth/presentation/viewmodels/auth_view_model.dart';
 import 'package:deux_lapins/core/theme/app_theme.dart';
@@ -191,17 +193,16 @@ class _MarketingAgreementSectionState
         throw StateError('마케팅 수신 동의가 저장되지 않았습니다. 다시 시도해주세요.');
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('마케팅 수신 동의가 저장되었습니다.')),
-      );
+      AppNotice.success('마케팅 수신 동의를 저장했습니다.');
     } catch (error) {
       if (!mounted) return;
 
-      setState(() => _saveError = '$error');
+      setState(() => _saveError = CustomerError.report(
+        error,
+        fallback: '수신 동의를 저장하지 못했습니다. 다시 시도해주세요.',
+      ));
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('동의 변경 실패: $error')),
-      );
+      AppNotice.failure(_saveError!);
     } finally {
       if (mounted) {
         setState(() {
@@ -276,7 +277,10 @@ class _MarketingAgreementSectionState
             children: [
               Expanded(
                 child: Text(
-                  '약관 조회 실패: ${result.error}',
+                  CustomerError.message(
+                    result.error,
+                    fallback: '약관을 불러오지 못했습니다.',
+                  ),
                   style: const TextStyle(color: Colors.red),
                 ),
               ),
@@ -288,7 +292,7 @@ class _MarketingAgreementSectionState
           ),
         if (_saveError != null)
           Text(
-            '동의 저장 오류: $_saveError',
+            _saveError!,
             style: const TextStyle(color: Colors.red),
           ),
         agreementStatus('terms', '이용약관'),

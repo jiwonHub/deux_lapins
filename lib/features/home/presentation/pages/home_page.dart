@@ -1,4 +1,6 @@
 import 'package:deux_lapins/app/app_routes.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
 import 'package:deux_lapins/core/responsive/app_breakpoints.dart';
 import 'package:deux_lapins/core/theme/app_theme.dart';
 import 'package:deux_lapins/core/theme/app_typography.dart';
@@ -48,7 +50,12 @@ class HomePage extends ConsumerWidget {
       return Center(
         child: TextButton(
           onPressed: () => ref.invalidate(publicHomeContentProvider),
-          child: Text('홈 콘텐츠 조회 실패 · 다시 시도: ${homeResult.error}'),
+          child: Text(
+            CustomerError.message(
+              homeResult.error,
+              fallback: '쇼핑몰 정보를 불러오지 못했습니다. 다시 시도해주세요.',
+            ),
+          ),
         ),
       );
     }

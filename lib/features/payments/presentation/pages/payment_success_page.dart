@@ -1,4 +1,5 @@
 import 'package:deux_lapins/app/app_routes.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
 import 'package:deux_lapins/features/payments/presentation/viewmodels/payment_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,7 +64,10 @@ class _PaymentSuccessPageState extends ConsumerState<PaymentSuccessPage> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = '$error';
+        _error = CustomerError.report(
+          error,
+          fallback: '결제 결과를 확인하지 못했습니다.',
+        );
       });
     } finally {
       _running = false;

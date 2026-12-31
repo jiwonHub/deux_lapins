@@ -1,4 +1,6 @@
 import 'package:deux_lapins/app/di/providers.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
+import 'package:deux_lapins/shared/widgets/app_notice.dart';
 import 'package:deux_lapins/core/theme/app_motion.dart';
 import 'package:deux_lapins/core/theme/app_theme.dart';
 import 'package:deux_lapins/core/theme/app_typography.dart';
@@ -216,7 +218,12 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
           if (state.loading || sortedResult?.isLoading == true)
             const Center(child: CircularProgressIndicator(strokeWidth: 1.2))
           else if (state.errorMessage != null || sortedResult?.hasError == true)
-            Text('상품 조회 실패: ${state.errorMessage ?? sortedResult?.error}')
+            Text(
+              state.errorMessage ?? CustomerError.message(
+                sortedResult?.error,
+                fallback: '상품을 불러오지 못했습니다.',
+              ),
+            )
           else if (products.isEmpty)
               const Center(child: Text('조건에 맞는 상품이 없습니다.'))
             else
@@ -286,10 +293,9 @@ class _CatalogPageState extends ConsumerState<CatalogPage> {
     } catch (error) {
       if (!context.mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('카테고리 조회 실패: $error'),
-        ),
+      AppNotice.error(
+        error,
+        fallback: '카테고리를 불러오지 못했습니다. 다시 시도해주세요.',
       );
       return;
     }

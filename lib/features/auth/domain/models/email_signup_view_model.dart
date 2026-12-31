@@ -1,4 +1,5 @@
 import 'package:deux_lapins/app/di/providers.dart';
+import 'package:deux_lapins/core/network/customer_error.dart';
 import 'package:deux_lapins/features/auth/domain/models/email_signup_details.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -114,12 +115,10 @@ class EmailSignupViewModel extends Notifier<EmailSignupState> {
   }
 
   String _errorMessage(Object error) {
-    final value = error.toString();
-    if (value.startsWith('Bad state: ')) {
-      return value.substring('Bad state: '.length);
-    }
-    if (error is FormatException) return error.message;
-    return '요청 중 오류가 발생했습니다: $value';
+    return CustomerError.report(
+      error,
+      fallback: '입력한 정보를 확인한 후 다시 시도해주세요.',
+    );
   }
 }
 
